@@ -58,3 +58,7 @@ firebase.json
 android/key.properties
 *.jks
 *.keystore
+
+# Firestore kural testi
+firestore_kural_testi/node_modules/
+!firestore_kural_testi/firebase.json

@@ -1,0 +1,84 @@
+// Firestore güvenlik kuralları.
+//
+// Temel kural: herkes yalnızca KENDİ verisini okuyup yazabilir. Giriş
+// yapmamış biri hiçbir şeye erişemez. Yazılan veriler ayrıca biçim
+// kontrolünden geçer (uygulamadaki form doğrulamasının sunucu tarafı).
+//
+// Yüklemek için: Firebase konsolu > Firestore Database > Kurallar
+// sekmesine bu dosyanın içeriğini yapıştırıp "Yayınla"ya bas.
+// (Firebase CLI kullanıyorsan: firebase deploy --only firestore:rules)
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // İsteği yapan, bu uid'nin sahibi mi?
+    function sahibi(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function metin(alan, enFazla) {
+      return alan is string && alan.size() <= enFazla;
+    }
+
+    function pozitifSayi(alan) {
+      return alan is number && alan > 0 && alan <= 1000000000000;
+    }
+
+    // users/{uid}: ad, soyad, doğum tarihi, favoriler, tercihler.
+    function gecerliProfil(v) {
+      return v.keys().hasOnly(['ad', 'soyad', 'dogumTarihi',
+                               'olusturmaTarihi', 'uyariOnaylandi',
+                               'favoriler', 'bildirimler'])
+        && (!('ad' in v) || metin(v.ad, 50))
+        && (!('soyad' in v) || metin(v.soyad, 50))
+        && (!('dogumTarihi' in v) || metin(v.dogumTarihi, 10))
+        && (!('uyariOnaylandi' in v) || v.uyariOnaylandi is bool)
+        && (!('bildirimler' in v) || v.bildirimler is bool)
+        && (!('favoriler' in v) || (v.favoriler is list
+                                    && v.favoriler.size() <= 100));
+    }
+
+    match /users/{uid} {
+      allow read, delete: if sahibi(uid);
+      allow create, update: if sahibi(uid)
+                            && gecerliProfil(request.resource.data);
+    }
+
+    // portfoyler/{uid}: üst belge (silme işlemi için).
+    match /portfoyler/{uid} {
+      allow read, delete: if sahibi(uid);
+    }
+
+    // Portföydeki varlıklar.
+    function gecerliVarlik(v) {
+      return v.keys().hasOnly(['sembol', 'tur', 'adet', 'alisFiyati',
+                               'islemTarihi', 'eklemeTarihi'])
+        && v.keys().hasAll(['sembol', 'tur', 'adet', 'alisFiyati'])
+        && v.sembol is string && v.sembol.matches('^[A-Za-z0-9]{1,10}$')
+        && v.tur in ['kripto', 'hisse', 'doviz', 'altin']
+        && pozitifSayi(v.adet)
+        && pozitifSayi(v.alisFiyati)
+        && (!('islemTarihi' in v) || metin(v.islemTarihi, 40))
+        && (!('eklemeTarihi' in v) || metin(v.eklemeTarihi, 40));
+    }
+
+    match /portfoyler/{uid}/varliklar/{varlikId} {
+      allow read, delete: if sahibi(uid);
+      allow create, update: if sahibi(uid)
+                            && gecerliVarlik(request.resource.data);
+    }
+
+    // Günlük portföy değeri kayıtları (Analiz > Portföy değeri).
+    match /portfoyler/{uid}/gunluk/{gun} {
+      allow read, delete: if sahibi(uid);
+      allow create, update: if sahibi(uid)
+        && request.resource.data.keys().hasOnly(['tarih', 'deger', 'maliyet'])
+        && request.resource.data.tarih == gun
+        && request.resource.data.deger is number
+        && request.resource.data.maliyet is number;
+    }
+
+    // Yukarıda sayılmayan her şey kapalı.
+  }
+}
