@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'analiz_ekrani.dart';
 import 'ayarlar_ekrani.dart';
+import 'haberler_ekrani.dart';
 import 'piyasa_ekrani.dart';
 import 'portfoy_ekrani.dart';
 
@@ -102,12 +103,7 @@ class _AnaEkraniState extends State<AnaEkran> {
                       const PiyasaEkrani(),
                       const PortfolyoEkrani(),
                       const AnalizEkrani(),
-                      const Center(
-                        child: Text(
-                          'Haberler',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
+                      const HaberlerEkrani(),
                     ],
                   ),
                 ),
