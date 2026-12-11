@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_renkleri.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../services/piyasa_servisi.dart';
 import 'portfoy_ekrani.dart';
 
@@ -45,10 +48,7 @@ class _AnaEkraniState extends State<AnaEkran> {
                         children: [
                           const Text(
                             'Merhaba,',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Renk.soluk,
-                            ),
+                            style: TextStyle(fontSize: 12, color: Renk.soluk),
                           ),
                           Text(
                             user?.displayName ??
@@ -92,7 +92,7 @@ class _AnaEkraniState extends State<AnaEkran> {
                     index: secilenIndex,
                     children: [
                       const AnaSayfaIcerik(),
-                      PortfolyoEkrani(),
+                      const PortfolyoEkrani(),
                       const Center(
                         child: Text(
                           'Analiz',
@@ -130,10 +130,7 @@ class _AnaEkraniState extends State<AnaEkran> {
                     decoration: BoxDecoration(
                       color: Renk.kart,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Renk.cerceve,
-                        width: 0.5,
-                      ),
+                      border: Border.all(color: Renk.cerceve, width: 0.5),
                     ),
                     child: Column(
                       children: [
@@ -203,11 +200,7 @@ class _AnaEkraniState extends State<AnaEkran> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            ikon,
-            color: aktif ? Renk.altin : Renk.soluk,
-            size: 22,
-          ),
+          Icon(ikon, color: aktif ? Renk.altin : Renk.soluk, size: 22),
           const SizedBox(height: 4),
           Text(
             metin,
@@ -291,15 +284,24 @@ class _AnaSayfaIcerikState extends State<AnaSayfaIcerik> {
     fiyatlariYukle();
   }
 
+  final _piyasa = PiyasaServisi();
+
   Future<void> fiyatlariYukle() async {
     setState(() => yukleniyor = true);
     for (final hisse in hisseler) {
-      final veri = await HisseServisi.kriptofiyatiGetir(hisse['sembol']!);
+      final veri = await _piyasa.kriptoFiyati(hisse['sembol']!);
+      // Sekme değişip ekran kapandıysa setState çağırma.
+      if (!mounted) return;
       if (veri != null) {
-        setState(() => fiyatlar[hisse['sembol']!] = veri);
+        setState(
+          () => fiyatlar[hisse['sembol']!] = {
+            'fiyat': veri.fiyat,
+            'yuzde': veri.yuzde,
+          },
+        );
       }
     }
-    setState(() => yukleniyor = false);
+    if (mounted) setState(() => yukleniyor = false);
   }
 
   String _fiyatFormat(dynamic fiyat) {
@@ -464,10 +466,7 @@ class _AnaSayfaIcerikState extends State<AnaSayfaIcerik> {
                   ),
                   Text(
                     altBaslik,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Renk.soluk,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: Renk.soluk),
                   ),
                 ],
               ),
@@ -488,9 +487,7 @@ class _AnaSayfaIcerikState extends State<AnaSayfaIcerik> {
                 degisim,
                 style: TextStyle(
                   fontSize: 11,
-                  color: yukselis
-                      ? Renk.altin
-                      : Renk.yazi,
+                  color: yukselis ? Renk.altin : Renk.yazi,
                 ),
               ),
             ],
