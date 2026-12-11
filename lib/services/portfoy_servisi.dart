@@ -1,10 +1,13 @@
 // Firestore ile konuşan tek yer. Ekranlar Firestore'a doğrudan değil,
 // bu sınıf üzerinden erişir; böylece veri yapısı tek bir yerde durur.
 //
-// Veri yapısı: portfoyler/{uid}/varliklar/{id}
+// Veri yapısı:
+//   portfoyler/{uid}/varliklar/{id}      portföydeki varlıklar
+//   portfoyler/{uid}/gunluk/{yyyy-aa-gg} günde bir portföy değeri kaydı
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../models/piyasa.dart';
 import '../models/varlik.dart';
 
 class PortfoyServisi {
@@ -60,6 +63,28 @@ class PortfoyServisi {
 
   Future<void> varlikSil(String id) => _varliklar.doc(id).delete();
 
+  CollectionReference<Map<String, dynamic>> get _gunluk => FirebaseFirestore
+      .instance
+      .collection('portfoyler')
+      .doc(uid)
+      .collection('gunluk');
+
+  /// Bugünün portföy değerini kaydeder. Aynı gün tekrar çağrılırsa o
+  /// günün kaydının üzerine yazar; yani her gün için tek nokta kalır.
+  Future<void> gunlukDegerKaydet(DateTime gun, double deger, double maliyet) =>
+      _gunluk.doc(gunAnahtari(gun)).set({
+        'tarih': gunAnahtari(gun),
+        'deger': deger,
+        'maliyet': maliyet,
+      });
+
+  /// Kayıtlı günlük değerler, eskiden yeniye (grafik için).
+  Stream<List<GrafikNoktasi>> degerGecmisiniDinle() => _gunluk
+      .orderBy('tarih')
+      .limitToLast(400)
+      .snapshots()
+      .map((s) => degerGecmisiniCoz(s.docs.map((d) => d.data())));
+
   /// Firestore hatalarını Türkçe ve anlaşılır hale getirir.
   static String hataMesaji(Object hata) {
     if (hata is FirebaseException) {
@@ -79,4 +104,23 @@ class PortfoyServisi {
     }
     return 'Bir şeyler ters gitti. Lütfen tekrar dene.';
   }
+}
+
+/// Gün belgesinin adı: "2026-12-11".
+String gunAnahtari(DateTime t) =>
+    '${t.year.toString().padLeft(4, '0')}-'
+    '${t.month.toString().padLeft(2, '0')}-'
+    '${t.day.toString().padLeft(2, '0')}';
+
+/// Günlük kayıtları grafik noktalarına çevirir; bozuk kayıtları atlar.
+List<GrafikNoktasi> degerGecmisiniCoz(Iterable<Map<String, dynamic>> kayitlar) {
+  final noktalar = <GrafikNoktasi>[];
+  for (final k in kayitlar) {
+    final tarih = DateTime.tryParse('${k['tarih']}');
+    final deger = k['deger'];
+    if (tarih == null || deger is! num) continue;
+    noktalar.add(GrafikNoktasi(tarih, deger.toDouble()));
+  }
+  noktalar.sort((a, b) => a.zaman.compareTo(b.zaman));
+  return noktalar;
 }

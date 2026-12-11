@@ -79,6 +79,17 @@ class PortfoyOzeti {
       ..sort((a, b) => b.value.compareTo(a.value));
   }
 
+  /// Varlık türüne göre değer dağılımı (kripto, hisse, döviz, altın),
+  /// büyükten küçüğe sıralı.
+  List<MapEntry<VarlikTuru, double>> turDagilimi() {
+    final toplamlar = <VarlikTuru, double>{};
+    for (final v in varliklar) {
+      toplamlar[v.varlik.tur] = (toplamlar[v.varlik.tur] ?? 0) + v.toplamDeger;
+    }
+    return toplamlar.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+  }
+
   /// Getiri yüzdesine göre sıralı liste (en çok kazandıran başta).
   /// Fiyatı alınamayanlar dışarıda kalır.
   List<VarlikDurumu> getiriSirali() =>

@@ -55,3 +55,11 @@ String adetYazi(double adet) {
 String tarihYazi(DateTime t) =>
     '${t.day.toString().padLeft(2, '0')}.'
     '${t.month.toString().padLeft(2, '0')}.${t.year}';
+
+const _ayAdlari = [
+  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', //
+  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+];
+
+/// "Kasım 2026" gibi ay ve yıl.
+String ayYilYazi(DateTime t) => '${_ayAdlari[t.month - 1]} ${t.year}';
