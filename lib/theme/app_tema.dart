@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_renkleri.dart';
 
 /// Uygulamanın genel teması: koyu zemin, zümrüt yeşil, gold vurgu.
@@ -16,8 +17,6 @@ ThemeData uygulamaTemasi() {
       backgroundColor: Renk.kart,
       contentTextStyle: TextStyle(color: Renk.baslik),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: Renk.altin,
-    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Renk.altin),
   );
 }

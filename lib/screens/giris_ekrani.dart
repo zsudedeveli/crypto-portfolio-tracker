@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_renkleri.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'kayit_ekrani.dart';
 
 class GirisEkrani extends StatefulWidget {
@@ -22,9 +25,8 @@ class _GirisEkraniState extends State<GirisEkrani> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Hata: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Hata: $e')));
     }
   }
 

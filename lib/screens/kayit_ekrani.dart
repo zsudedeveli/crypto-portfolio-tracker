@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_renkleri.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 class KayitEkrani extends StatefulWidget {
@@ -238,10 +240,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                     child: DropdownButtonFormField<int>(
                       initialValue: secilenGun,
                       dropdownColor: Renk.kart,
-                      style: const TextStyle(
-                        color: Renk.yazi,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: Renk.yazi, fontSize: 13),
                       decoration: _dropdownDecor('Gün'),
                       isExpanded: true,
                       icon: const Icon(
@@ -264,10 +263,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                     child: DropdownButtonFormField<String>(
                       initialValue: secilenAy,
                       dropdownColor: Renk.kart,
-                      style: const TextStyle(
-                        color: Renk.yazi,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: Renk.yazi, fontSize: 13),
                       decoration: _dropdownDecor('Ay'),
                       isExpanded: true,
                       icon: const Icon(
@@ -289,10 +285,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                     child: DropdownButtonFormField<int>(
                       initialValue: secilenYil,
                       dropdownColor: Renk.kart,
-                      style: const TextStyle(
-                        color: Renk.yazi,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: Renk.yazi, fontSize: 13),
                       decoration: _dropdownDecor('Yıl'),
                       isExpanded: true,
                       icon: const Icon(
@@ -364,10 +357,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                 decoration: BoxDecoration(
                   color: Renk.arkaPlan,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Renk.cerceve,
-                    width: 0.5,
-                  ),
+                  border: Border.all(color: Renk.cerceve, width: 0.5),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,9 +377,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                 child: ElevatedButton(
                   onPressed: hepsiTamam ? kayitOl : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: hepsiTamam
-                        ? Renk.altin
-                        : Renk.pasifButon,
+                    backgroundColor: hepsiTamam ? Renk.altin : Renk.pasifButon,
                     disabledBackgroundColor: Renk.pasifButon,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -401,9 +389,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: hepsiTamam
-                          ? Renk.altinUstuYazi
-                          : Renk.cokSoluk,
+                      color: hepsiTamam ? Renk.altinUstuYazi : Renk.cokSoluk,
                     ),
                   ),
                 ),
