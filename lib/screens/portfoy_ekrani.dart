@@ -1,462 +1,361 @@
+// Portföy sekmesi: varlık listesi, toplam değer ve kâr/zarar.
+//
+// Eski sürümde bu sekmeye basınca uygulama kapanıyordu. Olası nedenler
+// ve buradaki çözümler:
+//  1. Firestore'dan gelen sayılar "as double" ile okunuyordu; sayı int
+//     gelince TypeError oluşuyordu. Artık sayiyaCevir() kullanılıyor.
+//  2. Hiç hata yakalama yoktu; izin hatası ya da internet kesintisinde
+//     ekran sonsuz yükleniyordu. Artık hata kutusu gösteriliyor.
+//  3. Sekme değiştirince kapanmış ekranda setState çağrılıyordu. Artık
+//     veri Riverpod ile geliyor, elle setState yok.
+//  4. Windows'ta cloud_firestore uygulamayı kapatabiliyor. Artık bu
+//     platformda Firestore'a hiç dokunulmuyor.
 import 'package:flutter/material.dart';
-import '../theme/app_renkleri.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import '../services/piyasa_servisi.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PortfolyoEkrani extends StatefulWidget {
+import '../providers/portfoy_providerlari.dart';
+import '../services/portfoy_servisi.dart';
+import '../theme/app_renkleri.dart';
+import '../utils/bicim.dart';
+import '../utils/portfoy_hesaplama.dart';
+import '../widgets/ortak.dart';
+import '../widgets/varlik_formu.dart';
+
+class PortfolyoEkrani extends ConsumerWidget {
   const PortfolyoEkrani({super.key});
 
   @override
-  State<PortfolyoEkrani> createState() => _PortfolyoEkraniState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final desteklenir = PortfoyServisi.firestoreDestekleniyor;
+    final ozet = ref.watch(portfoyOzetiProvider);
 
-class _PortfolyoEkraniState extends State<PortfolyoEkrani> {
-  final _firestore = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
-
-  List<Map<String, dynamic>> portfoyler = [];
-  bool yukleniyor = true;
-
-  @override
-  void initState() {
-    super.initState();
-    portfoyleriYukle();
-  }
-
-  Future<void> portfoyleriYukle() async {
-    setState(() => yukleniyor = true);
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
-
-    final snapshot = await _firestore
-        .collection('portfoyler')
-        .doc(uid)
-        .collection('varliklar')
-        .get();
-
-    List<Map<String, dynamic>> liste = [];
-
-    for (final doc in snapshot.docs) {
-      final data = doc.data();
-      final sembol = data['sembol'];
-      final adet = data['adet'];
-      final alisFiyati = data['alisFiyati'];
-
-      final veri = await HisseServisi.kriptofiyatiGetir(sembol);
-      final guncelFiyat = veri?['fiyat'] ?? 0.0;
-      final toplamDeger = guncelFiyat * adet;
-      final toplamMaliyet = alisFiyati * adet;
-      final karZarar = toplamDeger - toplamMaliyet;
-      final karZararYuzde = toplamMaliyet > 0
-          ? (karZarar / toplamMaliyet) * 100
-          : 0.0;
-
-      liste.add({
-        'id': doc.id,
-        'sembol': sembol,
-        'adet': adet,
-        'alisFiyati': alisFiyati,
-        'guncelFiyat': guncelFiyat,
-        'toplamDeger': toplamDeger,
-        'karZarar': karZarar,
-        'karZararYuzde': karZararYuzde,
-      });
+    // Aşağı çekince fiyatlar yeniden alınır.
+    Future<void> yenile() async {
+      ref.invalidate(fiyatlarProvider);
+      try {
+        await ref.read(portfoyOzetiProvider.future);
+      } catch (_) {
+        // Hata zaten ekranda gösteriliyor.
+      }
     }
-
-    setState(() {
-      portfoyler = liste;
-      yukleniyor = false;
-    });
-  }
-
-  double get toplamDeger =>
-      portfoyler.fold(0, (t, p) => t + (p['toplamDeger'] as double));
-  double get toplamKarZarar =>
-      portfoyler.fold(0, (t, p) => t + (p['karZarar'] as double));
-
-  void varlikEkleDialog() {
-    final sembolController = TextEditingController();
-    final adetController = TextEditingController();
-    final fiyatController = TextEditingController();
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Renk.kart,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      isScrollControlled: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Varlık ekle',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-                color: Renk.baslik,
-              ),
-            ),
-            const SizedBox(height: 20),
-            _dialogInput(sembolController, 'Sembol (örn: BTC, ETH, SOL)'),
-            const SizedBox(height: 12),
-            _dialogInput(adetController, 'Adet', sayisal: true),
-            const SizedBox(height: 12),
-            _dialogInput(fiyatController, 'Alış fiyatı (₺)', sayisal: true),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  final sembol = sembolController.text.toUpperCase().trim();
-                  final adet = double.tryParse(adetController.text) ?? 0;
-                  final fiyat = double.tryParse(fiyatController.text) ?? 0;
-
-                  if (sembol.isEmpty || adet <= 0 || fiyat <= 0) return;
-
-                  final uid = _auth.currentUser?.uid;
-                  if (uid == null) return;
-
-                  await _firestore
-                      .collection('portfoyler')
-                      .doc(uid)
-                      .collection('varliklar')
-                      .add({
-                        'sembol': sembol,
-                        'adet': adet,
-                        'alisFiyati': fiyat,
-                        'eklemeTarihi': DateTime.now().toIso8601String(),
-                      });
-
-                  if (!context.mounted) return;
-                  Navigator.pop(context);
-                  portfoyleriYukle();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Renk.altin,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text(
-                  'Ekle',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: Renk.altinUstuYazi,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _dialogInput(
-    TextEditingController controller,
-    String label, {
-    bool sayisal = false,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: sayisal ? TextInputType.number : TextInputType.text,
-      style: const TextStyle(color: Renk.yazi),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Renk.soluk, fontSize: 12),
-        filled: true,
-        fillColor: Renk.arkaPlan,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Renk.cerceve),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Renk.cerceve),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Renk.altin),
-        ),
-      ),
-    );
-  }
-
-  Future<void> varlikSil(String id) async {
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
-    await _firestore
-        .collection('portfoyler')
-        .doc(uid)
-        .collection('varliklar')
-        .doc(id)
-        .delete();
-    portfoyleriYukle();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final karZararPositif = toplamKarZarar >= 0;
 
     return Stack(
       children: [
-        yukleniyor
-            ? const Center(
-                child: CircularProgressIndicator(color: Renk.altin),
-              )
-            : RefreshIndicator(
-                color: Renk.altin,
-                backgroundColor: Renk.kart,
-                onRefresh: portfoyleriYukle,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Özet kart
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Renk.kart,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Renk.cerceve,
-                            width: 0.5,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Toplam portföy değeri',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Renk.soluk,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '₺${toplamDeger.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w500,
-                                color: Renk.baslik,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Text(
-                                  '${karZararPositif ? '▲' : '▼'} ₺${toplamKarZarar.abs().toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: karZararPositif
-                                        ? Renk.altin
-                                        : Renk.yazi,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  'toplam kâr/zarar',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Renk.soluk,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+        RefreshIndicator(
+          color: Renk.altin,
+          backgroundColor: Renk.kart,
+          onRefresh: yenile,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            // Alttaki boşluk: + butonu son kartın üstüne binmesin.
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 90),
+            children: [
+              if (!desteklenir)
+                const HataKutusu(mesaj: PortfoyServisi.desteklenmiyorMesaji)
+              else
+                ...ozet.when(
+                  loading: () => const [
+                    Padding(
+                      padding: EdgeInsets.all(40),
+                      child: Center(
+                        child: CircularProgressIndicator(color: Renk.altin),
                       ),
-                      const SizedBox(height: 20),
-
-                      const Text(
-                        'Varlıklarım',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Renk.baslik,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      if (portfoyler.isEmpty)
-                        Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(40),
-                            child: Column(
-                              children: const [
-                                Icon(
-                                  Icons.add_circle_outline,
-                                  color: Renk.soluk,
-                                  size: 48,
-                                ),
-                                SizedBox(height: 12),
-                                Text(
-                                  'Henüz varlık eklemedin',
-                                  style: TextStyle(
-                                    color: Renk.soluk,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                SizedBox(height: 6),
-                                Text(
-                                  'Sağ alttaki + butonuna bas',
-                                  style: TextStyle(
-                                    color: Renk.cokSoluk,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        ...portfoyler.map((p) {
-                          final pozitif = p['karZarar'] >= 0;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Dismissible(
-                              key: Key(p['id']),
-                              direction: DismissDirection.endToStart,
-                              background: Container(
-                                alignment: Alignment.centerRight,
-                                padding: const EdgeInsets.only(right: 20),
-                                decoration: BoxDecoration(
-                                  color: Colors.red.shade900,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.delete_outline,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              onDismissed: (_) => varlikSil(p['id']),
-                              child: Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: Renk.kart,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Renk.cerceve,
-                                    width: 0.5,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          width: 36,
-                                          height: 36,
-                                          decoration: BoxDecoration(
-                                            color: Renk.cerceve,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              p['sembol'].length > 3
-                                                  ? p['sembol'].substring(0, 3)
-                                                  : p['sembol'],
-                                              style: const TextStyle(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w500,
-                                                color: Renk.baslik,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              p['sembol'],
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w500,
-                                                color: Renk.baslik,
-                                              ),
-                                            ),
-                                            Text(
-                                              '${p['adet']} adet',
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                color: Renk.soluk,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          '₺${p['toplamDeger'].toStringAsFixed(2)}',
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                            color: Renk.baslik,
-                                          ),
-                                        ),
-                                        Text(
-                                          '${pozitif ? '▲' : '▼'} %${p['karZararYuzde'].abs().toStringAsFixed(2)}',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: pozitif
-                                                ? Renk.altin
-                                                : Renk.yazi,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                    ],
-                  ),
+                    ),
+                  ],
+                  error: (hata, _) => [
+                    HataKutusu(
+                      mesaj: PortfoyServisi.hataMesaji(hata),
+                      tekrarDene: () => ref.invalidate(varliklarProvider),
+                    ),
+                  ],
+                  data: (o) => _icerik(context, o),
                 ),
-              ),
-
-        // + butonu
+              const TavsiyeNotu(),
+            ],
+          ),
+        ),
         Positioned(
           right: 16,
           bottom: 16,
           child: FloatingActionButton(
-            onPressed: varlikEkleDialog,
-            backgroundColor: Renk.altin,
+            onPressed: desteklenir ? () => varlikFormuAc(context) : null,
+            backgroundColor: desteklenir ? Renk.altin : Renk.pasifButon,
+            tooltip: 'Varlık ekle',
             child: const Icon(Icons.add, color: Renk.altinUstuYazi),
           ),
         ),
       ],
+    );
+  }
+
+  List<Widget> _icerik(BuildContext context, PortfoyOzeti ozet) {
+    return [
+      _OzetKarti(ozet: ozet),
+      const SizedBox(height: 20),
+      const Text(
+        'Varlıklarım',
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Renk.baslik,
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (ozet.varliklar.isEmpty)
+        const _BosDurum()
+      else
+        for (final v in ozet.varliklar)
+          _VarlikKarti(durum: v, agirlik: ozet.agirlikYuzde(v)),
+    ];
+  }
+}
+
+class _OzetKarti extends StatelessWidget {
+  const _OzetKarti({required this.ozet});
+
+  final PortfoyOzeti ozet;
+
+  @override
+  Widget build(BuildContext context) {
+    final kar = ozet.toplamKarZarar;
+    final renk = kar >= 0 ? Renk.altin : Renk.yazi;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: kartSusu(yaricap: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Toplam portföy değeri',
+            style: TextStyle(fontSize: 12, color: Renk.soluk),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tlFormat(ozet.toplamDeger),
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w500,
+              color: Renk.baslik,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Kâr/zarar: ${tlFormat(kar)}  ${yuzdeFormat(ozet.toplamKarZararYuzde)}',
+            style: TextStyle(fontSize: 13, color: renk),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Toplam maliyet: ${tlFormat(ozet.toplamMaliyet)}',
+            style: const TextStyle(fontSize: 12, color: Renk.soluk),
+          ),
+          if (ozet.eksikFiyatVar) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Bazı varlıkların güncel fiyatı alınamadı. Onlar alış '
+              'fiyatıyla hesaba katıldı.',
+              style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BosDurum extends StatelessWidget {
+  const _BosDurum();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(40),
+      child: Column(
+        children: [
+          Icon(Icons.add_circle_outline, color: Renk.soluk, size: 48),
+          SizedBox(height: 12),
+          Text(
+            'Henüz varlık eklemedin',
+            style: TextStyle(color: Renk.soluk, fontSize: 14),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Sağ alttaki + butonuna bas',
+            style: TextStyle(color: Renk.cokSoluk, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tek bir varlığın kartı. Dokununca düzenleme açılır, sağdaki
+/// menüden silinebilir.
+class _VarlikKarti extends ConsumerWidget {
+  const _VarlikKarti({required this.durum, required this.agirlik});
+
+  final VarlikDurumu durum;
+  final double agirlik;
+
+  Future<void> _sil(BuildContext context, WidgetRef ref) async {
+    final v = durum.varlik;
+    final onay = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: Renk.kart,
+        title: Text(
+          '${v.sembol} silinsin mi?',
+          style: const TextStyle(color: Renk.baslik),
+        ),
+        content: const Text(
+          'Bu kayıt portföyünden kalıcı olarak silinir.',
+          style: TextStyle(color: Renk.yazi),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Vazgeç', style: TextStyle(color: Renk.soluk)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Sil', style: TextStyle(color: Renk.altin)),
+          ),
+        ],
+      ),
+    );
+    if (onay != true) return;
+    final servis = ref.read(portfoyServisiProvider);
+    if (servis == null) return;
+    try {
+      await servis.varlikSil(v.id);
+      if (context.mounted) mesajGoster(context, '${v.sembol} silindi');
+    } catch (e) {
+      if (context.mounted) mesajGoster(context, PortfoyServisi.hataMesaji(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final v = durum.varlik;
+    final pozitif = durum.karZarar >= 0;
+    final kisa = v.sembol.length > 4 ? v.sembol.substring(0, 4) : v.sembol;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => varlikFormuAc(context, mevcut: v),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+          decoration: kartSusu(),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Renk.cerceve,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Center(
+                  child: Text(
+                    kisa,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: Renk.baslik,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${v.sembol} · ${v.tur.etiket}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Renk.baslik,
+                      ),
+                    ),
+                    Text(
+                      '${adetYazi(v.adet)} adet × ${tlFormat(v.alisFiyati)}',
+                      style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                    ),
+                    Text(
+                      [
+                        if (v.islemTarihi != null) tarihYazi(v.islemTarihi!),
+                        'ağırlık %${agirlik.toStringAsFixed(1).replaceAll('.', ',')}',
+                      ].join(' · '),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Renk.cokSoluk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    tlFormat(durum.toplamDeger),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Renk.baslik,
+                    ),
+                  ),
+                  if (durum.fiyatVar) ...[
+                    Text(
+                      tlFormat(durum.karZarar),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: pozitif ? Renk.altin : Renk.yazi,
+                      ),
+                    ),
+                    Text(
+                      yuzdeFormat(durum.karZararYuzde),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: pozitif ? Renk.altin : Renk.yazi,
+                      ),
+                    ),
+                  ] else
+                    const Text(
+                      'fiyat yok',
+                      style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+                    ),
+                ],
+              ),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Renk.soluk),
+                color: Renk.kart,
+                onSelected: (secim) {
+                  if (secim == 'duzenle') {
+                    varlikFormuAc(context, mevcut: v);
+                  } else {
+                    _sil(context, ref);
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'duzenle',
+                    child: Text('Düzenle', style: TextStyle(color: Renk.yazi)),
+                  ),
+                  PopupMenuItem(
+                    value: 'sil',
+                    child: Text('Sil', style: TextStyle(color: Renk.yazi)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
