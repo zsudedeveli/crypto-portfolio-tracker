@@ -5,6 +5,7 @@ import '../theme/app_renkleri.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'analiz_ekrani.dart';
+import 'ayarlar_ekrani.dart';
 import 'piyasa_ekrani.dart';
 import 'portfoy_ekrani.dart';
 
@@ -18,6 +19,12 @@ class AnaEkran extends StatefulWidget {
 class _AnaEkraniState extends State<AnaEkran> {
   int secilenIndex = 0;
   bool profilMenuAcik = false;
+
+  void _ayarlariAc() {
+    setState(() => profilMenuAcik = false);
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const AyarlarEkrani()));
+  }
 
   void cikisYap() async {
     setState(() => profilMenuAcik = false);
@@ -134,13 +141,13 @@ class _AnaEkraniState extends State<AnaEkran> {
                           icon: Icons.person_outline,
                           metin: 'Profilim',
                           renk: Renk.baslik,
-                          onTap: () => setState(() => profilMenuAcik = false),
+                          onTap: _ayarlariAc,
                         ),
                         _profilMenuItem(
                           icon: Icons.settings_outlined,
                           metin: 'Ayarlar',
                           renk: Renk.baslik,
-                          onTap: () => setState(() => profilMenuAcik = false),
+                          onTap: _ayarlariAc,
                         ),
                         const Divider(
                           color: Renk.cerceve,
