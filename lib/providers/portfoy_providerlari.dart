@@ -6,14 +6,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/varlik.dart';
+import '../services/auth_servisi.dart';
 import '../services/piyasa_servisi.dart';
 import '../services/portfoy_servisi.dart';
 import '../utils/portfoy_hesaplama.dart';
 
-/// Giriş yapmış kullanıcı (çıkış yapılınca null).
+/// Giriş yapmış kullanıcı (çıkış yapılınca null). userChanges, e-posta
+/// doğrulandıktan sonra yapılan reload'u da haber verir.
 final kullaniciProvider = StreamProvider<User?>(
-  (ref) => FirebaseAuth.instance.authStateChanges(),
+  (ref) => FirebaseAuth.instance.userChanges(),
 );
+
+final authServisiProvider = Provider<AuthServisi>((ref) => AuthServisi());
 
 final piyasaServisiProvider = Provider<PiyasaServisi>((ref) => PiyasaServisi());
 
