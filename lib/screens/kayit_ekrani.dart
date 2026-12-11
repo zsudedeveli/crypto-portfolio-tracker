@@ -1,17 +1,22 @@
+// Kayıt ekranı: ad, soyad, doğum tarihi, e-posta, şifre ve
+// "yatırım tavsiyesi değildir" onayı.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/portfoy_providerlari.dart';
+import '../services/auth_servisi.dart';
 import '../theme/app_renkleri.dart';
+import '../utils/auth_hatalari.dart';
+import '../widgets/ortak.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
-
-class KayitEkrani extends StatefulWidget {
+class KayitEkrani extends ConsumerStatefulWidget {
   const KayitEkrani({super.key});
 
   @override
-  State<KayitEkrani> createState() => _KayitEkraniState();
+  ConsumerState<KayitEkrani> createState() => _KayitEkraniState();
 }
 
-class _KayitEkraniState extends State<KayitEkrani> {
+class _KayitEkraniState extends ConsumerState<KayitEkrani> {
   final adController = TextEditingController();
   final soyadController = TextEditingController();
   final emailController = TextEditingController();
@@ -27,6 +32,22 @@ class _KayitEkraniState extends State<KayitEkrani> {
   bool k3 = false;
   bool sifreGoster = false;
   bool sifreTekrarGoster = false;
+  bool uyariOnay = false;
+  bool bekliyor = false;
+
+  @override
+  void dispose() {
+    for (final c in [
+      adController,
+      soyadController,
+      emailController,
+      sifreController,
+      sifreTekrarController,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
 
   final List<String> aylar = [
     'Ocak',
@@ -44,54 +65,68 @@ class _KayitEkraniState extends State<KayitEkrani> {
   ];
 
   void sifreKontrol(String v) {
+    final k = sifreKriterleri(v);
     setState(() {
-      k1 = v.length >= 8;
-      k2 = v.contains(RegExp(r'[A-Z]'));
-      k3 = v.contains(RegExp(r'[0-9]'));
+      k1 = k.uzunluk;
+      k2 = k.buyukHarf;
+      k3 = k.rakam;
     });
   }
 
   Future<void> kayitOl() async {
-    if (adController.text.isEmpty || soyadController.text.isEmpty) {
-      _hataGoster('Ad ve soyad boş bırakılamaz!');
+    if (adController.text.trim().isEmpty ||
+        soyadController.text.trim().isEmpty) {
+      _hataGoster('Ad ve soyad boş bırakılamaz');
+      return;
+    }
+    final ay = secilenAy == null ? null : aylar.indexOf(secilenAy!) + 1;
+    final tarihHatasi = dogumTarihiDogrula(secilenGun, ay, secilenYil);
+    if (tarihHatasi != null) {
+      _hataGoster(tarihHatasi);
+      return;
+    }
+    final epostaHatasi = epostaDogrula(emailController.text);
+    if (epostaHatasi != null) {
+      _hataGoster(epostaHatasi);
       return;
     }
     if (!k1 || !k2 || !k3) {
-      _hataGoster('Şifre kriterlerini sağlamıyor!');
+      _hataGoster('Şifre kurallarını sağlamıyor');
       return;
     }
     if (sifreController.text != sifreTekrarController.text) {
-      _hataGoster('Şifreler eşleşmiyor!');
+      _hataGoster('Şifreler eşleşmiyor');
       return;
     }
-    if (secilenGun == null || secilenAy == null || secilenYil == null) {
-      _hataGoster('Doğum tarihi seçiniz!');
+    if (!uyariOnay) {
+      _hataGoster('Devam etmek için uyarıyı onaylaman gerekiyor');
       return;
     }
+
+    setState(() => bekliyor = true);
+    final servis = ref.read(authServisiProvider);
     try {
-      final sonuc = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text,
-        password: sifreController.text,
+      await servis.kayitOl(
+        ad: adController.text,
+        soyad: soyadController.text,
+        eposta: emailController.text,
+        sifre: sifreController.text,
+        dogumTarihi: DateTime(secilenYil!, ay!, secilenGun!),
       );
-      await sonuc.user?.updateDisplayName(adController.text);
-      await FirebaseAuth.instance.signOut();
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Hesabın oluşturuldu! Giriş yapabilirsin.'),
-          ),
-        );
-        Navigator.pop(context);
-      }
-    } catch (e) {
-      _hataGoster('Hata: $e');
+      if (!mounted) return;
+      // Oturum açıldı; geri dönünce uygulama e-posta doğrulama
+      // ekranını gösterir.
+      Navigator.pop(context);
+    } on AuthHatasi catch (e) {
+      if (!mounted) return;
+      setState(() => bekliyor = false);
+      _hataGoster(e.mesaj);
+      // Hesap açıldı ama sonraki adımda hata olduysa yine de geri dön.
+      if (servis.kullanici != null) Navigator.pop(context);
     }
   }
 
-  void _hataGoster(String mesaj) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mesaj)));
-  }
+  void _hataGoster(String mesaj) => mesajGoster(context, mesaj);
 
   Widget _kriterSatir(String metin, bool tamam) {
     return Row(
@@ -199,7 +234,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Yatırım yolculuğuna başla',
+                      'Portföyünü takip etmeye başla',
                       style: TextStyle(fontSize: 13, color: Renk.soluk),
                     ),
                   ],
@@ -308,6 +343,7 @@ class _KayitEkraniState extends State<KayitEkrani> {
 
               TextField(
                 controller: emailController,
+                keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: Renk.yazi),
                 decoration: _inputDecor('E-posta'),
               ),
@@ -370,14 +406,37 @@ class _KayitEkraniState extends State<KayitEkrani> {
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+
+              // İlk kayıtta zorunlu yasal uyarı.
+              Container(
+                decoration: kartSusu(yaricap: 10),
+                child: CheckboxListTile(
+                  value: uyariOnay,
+                  onChanged: (v) => setState(() => uyariOnay = v ?? false),
+                  activeColor: Renk.altin,
+                  checkColor: Renk.altinUstuYazi,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                    TavsiyeNotu.metin,
+                    style: TextStyle(fontSize: 12, color: Renk.baslik),
+                  ),
+                  subtitle: const Text(
+                    'Okudum ve anladım.',
+                    style: TextStyle(fontSize: 11, color: Renk.soluk),
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
 
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: hepsiTamam ? kayitOl : null,
+                  onPressed: hepsiTamam && uyariOnay && !bekliyor
+                      ? kayitOl
+                      : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: hepsiTamam ? Renk.altin : Renk.pasifButon,
+                    backgroundColor: Renk.altin,
                     disabledBackgroundColor: Renk.pasifButon,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -389,7 +448,9 @@ class _KayitEkraniState extends State<KayitEkrani> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: hepsiTamam ? Renk.altinUstuYazi : Renk.cokSoluk,
+                      color: hepsiTamam && uyariOnay
+                          ? Renk.altinUstuYazi
+                          : Renk.cokSoluk,
                     ),
                   ),
                 ),
