@@ -58,10 +58,9 @@ içinde, arayüzden bağımsız olduğu için kolayca test edilir.
    flutterfire configure
    ```
    Firebase konsolunda **Authentication → E-posta/Şifre** ve **Firestore**'u aç.
-3. Firestore güvenlik kurallarını yükle (`firestore.rules`):
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
+3. Firestore güvenlik kurallarını yükle: Firebase konsolunda
+   **Firestore → Kurallar (Rules)** sekmesini aç, `firestore.rules`
+   dosyasının içeriğini yapıştır ve **Yayınla**'ya bas.
 4. API anahtarları: `.env.example` dosyasını `.env` adıyla kopyala ve
    anahtarlarını yaz. `.env` GitHub'a gitmez.
 5. Çalıştır:
