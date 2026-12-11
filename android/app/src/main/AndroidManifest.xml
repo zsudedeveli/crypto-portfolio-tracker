@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fiyatlar, EVDS, EODHD ve Firebase için internet gerekli. Flutter
+         şablonu bunu yalnızca debug sürümüne koyuyor; yayın (release)
+         sürümünde de olmazsa uygulama hiçbir veri alamaz. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="asap"
         android:name="${applicationName}"
