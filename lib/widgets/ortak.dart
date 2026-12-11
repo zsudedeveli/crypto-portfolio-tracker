@@ -41,10 +41,16 @@ BoxDecoration kartSusu({double yaricap = 12}) => BoxDecoration(
 
 /// Bir şey ters gidince gösterilen kutu ("Tekrar dene" butonuyla).
 class HataKutusu extends StatelessWidget {
-  const HataKutusu({super.key, required this.mesaj, this.tekrarDene});
+  const HataKutusu({
+    super.key,
+    required this.mesaj,
+    this.tekrarDene,
+    this.ikon = Icons.error_outline,
+  });
 
   final String mesaj;
   final VoidCallback? tekrarDene;
+  final IconData ikon;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +60,7 @@ class HataKutusu extends StatelessWidget {
       decoration: kartSusu(),
       child: Column(
         children: [
-          const Icon(Icons.error_outline, color: Renk.soluk, size: 32),
+          Icon(ikon, color: Renk.soluk, size: 32),
           const SizedBox(height: 8),
           Text(
             mesaj,
