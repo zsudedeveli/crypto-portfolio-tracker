@@ -2,16 +2,20 @@
 //
 // Kripto: Binance'in herkese açık, anahtarsız piyasa verisi API'si
 // (https://developers.binance.com/docs/binance-spot-api-docs).
-// BIST hisse, döviz ve altın fiyatları 5. aşamada TCMB EVDS ve EODHD
-// ile eklenecek.
+// Döviz, gram altın ve BIST 100: TCMB EVDS (evds_servisi.dart).
+// BIST hisseleri: EODHD gün sonu verisi (eodhd_servisi.dart).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show SocketException;
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 
 import '../models/piyasa.dart';
 import '../models/varlik.dart';
+import 'eodhd_servisi.dart';
+import 'evds_seriler.dart';
+import 'evds_servisi.dart';
 
 /// Fiyat alınamadığında ekranda gösterilecek Türkçe mesajı taşır.
 class PiyasaHatasi implements Exception {
@@ -26,9 +30,14 @@ class PiyasaHatasi implements Exception {
 }
 
 class PiyasaServisi {
-  PiyasaServisi({http.Client? istemci}) : _istemci = istemci ?? http.Client();
+  PiyasaServisi({http.Client? istemci, EvdsServisi? evds, EodhdServisi? eodhd})
+    : _istemci = istemci ?? http.Client(),
+      evds = evds ?? EvdsServisi(),
+      eodhd = eodhd ?? EodhdServisi();
 
   final http.Client _istemci;
+  final EvdsServisi evds;
+  final EodhdServisi eodhd;
 
   static const _zamanAsimi = Duration(seconds: 10);
   static const _taban = 'https://api.binance.com/api/v3';
@@ -83,16 +92,26 @@ class PiyasaServisi {
     return kur == null ? null : usdt * kur;
   }
 
-  /// Portföy için birim fiyat (₺). Fiyat yoksa ya da bu tür için henüz
-  /// kaynak eklenmediyse null döner.
+  /// Portföy için birim fiyat (₺). Fiyat alınamazsa null döner; ekran
+  /// bunu "fiyat yok" diye gösterir ve hesapta alış fiyatını kullanır.
   Future<double?> birimFiyat(VarlikTuru tur, String sembol) async {
-    switch (tur) {
-      case VarlikTuru.kripto:
-        return kriptoFiyati(sembol);
-      case VarlikTuru.hisse:
-      case VarlikTuru.doviz:
-      case VarlikTuru.altin:
-        return null; // 5. aşamada EVDS / EODHD ile gelecek.
+    final s = sembol.trim().toUpperCase();
+    try {
+      switch (tur) {
+        case VarlikTuru.kripto:
+          return await kriptoFiyati(s);
+        case VarlikTuru.hisse:
+          return await eodhd.sonKapanis(s);
+        case VarlikTuru.doviz:
+          final seri = EvdsSerileri.dovizler[s];
+          if (seri == null) return null;
+          return (await evds.sonDeger(seri.kod))?.fiyat;
+        case VarlikTuru.altin:
+          return (await evds.sonDeger(EvdsSerileri.gramAltin.kod))?.fiyat;
+      }
+    } on PiyasaHatasi catch (e) {
+      debugPrint('$s fiyatı alınamadı: ${e.mesaj}');
+      return null;
     }
   }
 

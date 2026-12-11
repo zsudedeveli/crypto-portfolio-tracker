@@ -8,7 +8,7 @@ import '../utils/bicim.dart';
 enum VarlikTuru {
   kripto('Kripto', 'örn: BTC, ETH, SOL'),
   hisse('Hisse (BIST)', 'örn: THYAO, ASELS'),
-  doviz('Döviz', 'örn: USD, EUR'),
+  doviz('Döviz', 'USD, EUR ya da GBP'),
   altin('Altın', 'GRAM (gram altın)');
 
   const VarlikTuru(this.etiket, this.ornek);
