@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../utils/auth_hatalari.dart';
+import 'hesap_servisi.dart';
 import 'portfoy_servisi.dart';
 
 /// Ekranda gösterilecek Türkçe mesajı taşıyan hata.
@@ -80,6 +81,28 @@ class AuthServisi {
       _calistir(() => _auth.sendPasswordResetEmail(email: eposta.trim()));
 
   Future<void> cikisYap() => _auth.signOut();
+
+  /// Hesabı ve bütün verileri kalıcı olarak siler.
+  ///
+  /// Firebase, hesap silmeden önce kullanıcının yakın zamanda giriş
+  /// yapmasını ister; bu yüzden önce şifreyle yeniden doğrulanır. Sonra
+  /// Firestore verileri, en son da hesabın kendisi silinir.
+  Future<void> hesabiSil(String sifre) async {
+    final user = _auth.currentUser;
+    final eposta = user?.email;
+    if (user == null || eposta == null) {
+      throw const AuthHatasi('Oturum bulunamadı. Lütfen yeniden giriş yap.');
+    }
+    await _calistir(
+      () => user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: eposta, password: sifre),
+      ),
+    );
+    if (PortfoyServisi.firestoreDestekleniyor) {
+      await _calistir(() => HesapServisi(user.uid).verileriSil());
+    }
+    await _calistir(() => user.delete());
+  }
 
   /// Firebase hatasını Türkçe mesajlı [AuthHatasi]'na çevirir.
   Future<T> _calistir<T>(Future<T> Function() islem) async {
