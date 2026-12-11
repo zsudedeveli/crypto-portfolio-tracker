@@ -8,9 +8,12 @@ import '../theme/app_renkleri.dart';
 import '../utils/bicim.dart';
 
 class FiyatGrafigi extends StatelessWidget {
-  const FiyatGrafigi({super.key, required this.noktalar});
+  const FiyatGrafigi({super.key, required this.noktalar, this.bicim});
 
   final List<GrafikNoktasi> noktalar;
+
+  /// Değerin yazılış biçimi (varsayılan ₺).
+  final String Function(double)? bicim;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +56,7 @@ class FiyatGrafigi extends StatelessWidget {
               getTooltipItems: (dokunulan) => [
                 for (final d in dokunulan)
                   LineTooltipItem(
-                    '${tlFormat(d.y)}\n${tarihYazi(noktalar[d.x.toInt()].zaman)}',
+                    '${(bicim ?? tlFormat)(d.y)}\n${tarihYazi(noktalar[d.x.toInt()].zaman)}',
                     const TextStyle(color: Renk.baslik, fontSize: 11),
                   ),
               ],
