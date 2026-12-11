@@ -4,6 +4,7 @@ import '../theme/app_renkleri.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'analiz_ekrani.dart';
 import 'piyasa_ekrani.dart';
 import 'portfoy_ekrani.dart';
 
@@ -93,12 +94,7 @@ class _AnaEkraniState extends State<AnaEkran> {
                     children: [
                       const PiyasaEkrani(),
                       const PortfolyoEkrani(),
-                      const Center(
-                        child: Text(
-                          'Analiz',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
+                      const AnalizEkrani(),
                       const Center(
                         child: Text(
                           'Haberler',
