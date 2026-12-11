@@ -1,35 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Bu dosya repoda yok: kendi bilgisayarında `flutterfire configure`
+// komutu üretir (README'deki kurulum adımlarına bak).
 import 'firebase_options.dart';
-import 'giris_ekrani.dart';
-import 'ana_ekran.dart';
+import 'app.dart';
 
 void main() async {
+  // Flutter motoru hazır olmadan Firebase başlatılamaz.
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
-}
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF064E3B),
-      ),
-      home: StreamBuilder(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            return const AnaEkran();
-          }
-          return const GirisEkrani();
-        },
-      ),
-    );
-  }
+  // ProviderScope: Riverpod'un "durum deposu". Uygulamadaki bütün
+  // provider'lar bunun altında yaşar.
+  runApp(const ProviderScope(child: AsapUygulamasi()));
 }

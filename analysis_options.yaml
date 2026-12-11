@@ -10,6 +10,11 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    # Flutter 3.47+ 'package:flutter/material.dart' yerine material_ui
+    # paketini öneriyor. Proje Flutter 3.35+ ile de derlensin diye
+    # material.dart kullanmaya devam ediyoruz; bu uyarıyı kapatıyoruz.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
