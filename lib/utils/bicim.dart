@@ -24,7 +24,11 @@ double? kullaniciSayisi(String metin) {
 
 /// Parayı Türk usulü yazar: binlik ayraç nokta, ondalık virgül.
 /// Örn: 12345.6 -> "₺12.346", 12.5 -> "₺12,50". Değer yoksa "—".
-String tlFormat(double? deger, {int? ondalik}) {
+String tlFormat(double? deger, {int? ondalik}) =>
+    paraYazi(deger, simge: '₺', ondalik: ondalik);
+
+/// [tlFormat] ile aynı, ama para simgesi seçilebilir (₺, \$).
+String paraYazi(double? deger, {required String simge, int? ondalik}) {
   if (deger == null) return '—';
   final basamak = ondalik ?? (deger.abs() >= 1000 ? 0 : 2);
   final negatif = deger < 0;
@@ -36,7 +40,7 @@ String tlFormat(double? deger, {int? ondalik}) {
     buf.write(tam[i]);
   }
   final kusurat = parcalar.length > 1 ? ',${parcalar[1]}' : '';
-  return '${negatif ? '-' : ''}₺$buf$kusurat';
+  return '${negatif ? '-' : ''}$simge$buf$kusurat';
 }
 
 /// Yüzdeyi ok işaretiyle yazar: 3.254 -> "▲ %3,25", -1 -> "▼ %1,00".

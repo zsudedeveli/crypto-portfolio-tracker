@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/piyasa.dart';
+import '../providers/ayarlar_providerlari.dart';
 import '../providers/bist_providerlari.dart';
 import '../providers/piyasa_providerlari.dart';
 import '../providers/portfoy_providerlari.dart';
@@ -177,6 +178,7 @@ class _PortfoyOzetKarti extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ozet = ref.watch(portfoyOzetiProvider);
+    final para = ref.watch(paraBicimiProvider);
     final o = ozet.value;
     return Container(
       width: double.infinity,
@@ -191,7 +193,7 @@ class _PortfoyOzetKarti extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            o == null ? '—' : tlFormat(o.toplamDeger),
+            o == null ? '—' : para(o.toplamDeger),
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w500,
@@ -202,7 +204,7 @@ class _PortfoyOzetKarti extends ConsumerWidget {
           Text(
             o == null || o.varliklar.isEmpty
                 ? 'Varlık eklemek için Portföy sekmesine geç'
-                : 'Kâr/zarar: ${tlFormat(o.toplamKarZarar)}  '
+                : 'Kâr/zarar: ${para(o.toplamKarZarar)}  '
                       '${yuzdeFormat(o.toplamKarZararYuzde)}',
             style: TextStyle(
               fontSize: 12,

@@ -13,6 +13,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/ayarlar_providerlari.dart';
 import '../providers/portfoy_providerlari.dart';
 import '../services/portfoy_servisi.dart';
 import '../theme/app_renkleri.dart';
@@ -110,13 +111,14 @@ class PortfolyoEkrani extends ConsumerWidget {
   }
 }
 
-class _OzetKarti extends StatelessWidget {
+class _OzetKarti extends ConsumerWidget {
   const _OzetKarti({required this.ozet});
 
   final PortfoyOzeti ozet;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final para = ref.watch(paraBicimiProvider);
     final kar = ozet.toplamKarZarar;
     final renk = kar >= 0 ? Renk.altin : Renk.yazi;
     return Container(
@@ -132,7 +134,7 @@ class _OzetKarti extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tlFormat(ozet.toplamDeger),
+            para(ozet.toplamDeger),
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w500,
@@ -141,12 +143,12 @@ class _OzetKarti extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Kâr/zarar: ${tlFormat(kar)}  ${yuzdeFormat(ozet.toplamKarZararYuzde)}',
+            'Kâr/zarar: ${para(kar)}  ${yuzdeFormat(ozet.toplamKarZararYuzde)}',
             style: TextStyle(fontSize: 13, color: renk),
           ),
           const SizedBox(height: 4),
           Text(
-            'Toplam maliyet: ${tlFormat(ozet.toplamMaliyet)}',
+            'Toplam maliyet: ${para(ozet.toplamMaliyet)}',
             style: const TextStyle(fontSize: 12, color: Renk.soluk),
           ),
           if (ozet.eksikFiyatVar) ...[
@@ -236,6 +238,7 @@ class _VarlikKarti extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final para = ref.watch(paraBicimiProvider);
     final v = durum.varlik;
     final pozitif = durum.karZarar >= 0;
     final kisa = v.sembol.length > 4 ? v.sembol.substring(0, 4) : v.sembol;
@@ -282,7 +285,7 @@ class _VarlikKarti extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '${adetYazi(v.adet)} adet × ${tlFormat(v.alisFiyati)}',
+                      '${adetYazi(v.adet)} adet × ${para(v.alisFiyati)}',
                       style: const TextStyle(fontSize: 11, color: Renk.soluk),
                     ),
                     Text(
@@ -302,7 +305,7 @@ class _VarlikKarti extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    tlFormat(durum.toplamDeger),
+                    para(durum.toplamDeger),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -311,7 +314,7 @@ class _VarlikKarti extends ConsumerWidget {
                   ),
                   if (durum.fiyatVar) ...[
                     Text(
-                      tlFormat(durum.karZarar),
+                      para(durum.karZarar),
                       style: TextStyle(
                         fontSize: 11,
                         color: pozitif ? Renk.altin : Renk.yazi,

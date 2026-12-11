@@ -8,11 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/piyasa.dart';
 import '../providers/analiz_providerlari.dart';
+import '../providers/ayarlar_providerlari.dart';
 import '../providers/portfoy_providerlari.dart';
 import '../services/piyasa_servisi.dart';
 import '../services/portfoy_servisi.dart';
 import '../theme/app_renkleri.dart';
 import '../utils/bicim.dart';
+import '../utils/para_birimi.dart';
 import '../utils/portfoy_hesaplama.dart';
 import '../utils/reel_getiri.dart';
 import '../widgets/dagilim_grafigi.dart';
@@ -203,13 +205,14 @@ class _Cip extends StatelessWidget {
 }
 
 /// En çok kazandıran ve en çok kaybettiren varlıklar (geçmiş performans).
-class _Siralama extends StatelessWidget {
+class _Siralama extends ConsumerWidget {
   const _Siralama({required this.ozet});
 
   final PortfoyOzeti ozet;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final para = ref.watch(paraBicimiProvider);
     final sirali = ozet.getiriSirali();
     if (sirali.isEmpty) {
       return const Text(
@@ -219,13 +222,13 @@ class _Siralama extends StatelessWidget {
     }
     return Column(
       children: [
-        _satir('En çok kazandıran', sirali.first),
-        if (sirali.length > 1) _satir('En çok kaybettiren', sirali.last),
+        _satir('En çok kazandıran', sirali.first, para),
+        if (sirali.length > 1) _satir('En çok kaybettiren', sirali.last, para),
       ],
     );
   }
 
-  Widget _satir(String etiket, VarlikDurumu d) {
+  Widget _satir(String etiket, VarlikDurumu d, ParaBicimi para) {
     final renk = d.karZarar >= 0 ? Renk.altin : Renk.yazi;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -254,7 +257,7 @@ class _Siralama extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: renk),
               ),
               Text(
-                tlFormat(d.karZarar),
+                para(d.karZarar),
                 style: const TextStyle(fontSize: 11, color: Renk.soluk),
               ),
             ],
@@ -294,7 +297,13 @@ class _DegerGecmisi extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 160, child: FiyatGrafigi(noktalar: noktalar)),
+            SizedBox(
+              height: 160,
+              child: FiyatGrafigi(
+                noktalar: noktalar,
+                bicim: ref.watch(paraBicimiProvider).call,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               'Bu aralıkta değer değişimi: ${yuzdeFormat(degisim)}. '
