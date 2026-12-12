@@ -15,15 +15,19 @@ Flutter ile yazılmış bir mobil uygulama.
 - **Analiz:** varlık ve tür dağılımı, getiri sıralaması, portföy değer geçmişi,
   TÜFE'ye göre reel getiri.
 - **Haberler:** TCMB basın duyuruları ve PPK kararları (TCMB RSS akışları).
-- **Ayarlar:** profil, para birimi (TL/USD), bildirim tercihi, gizlilik metni,
-  çıkış ve hesabı silme.
-- Koyu zümrüt tema, Türkçe arayüz, her ana ekranda yasal uyarı.
+- **Ayarlar:** profil, tema, para birimi (TL/USD), bildirim tercihi, gizlilik
+  metni, çıkış ve hesabı silme.
+- Üç tema: Zümrüt (varsayılan, koyu zümrüt ve altın), Açık ve Koyu; ayrıca
+  telefonun açık/koyu moduna uyan "Sistem" seçeneği. Seçim telefonda saklanır.
+- Türkçe arayüz, her ana ekranda yasal uyarı.
 
 ## Ekran görüntüleri
 
-| Portföy | Piyasa | Analiz | Haberler |
-|---|---|---|---|
-| _eklenecek_ | _eklenecek_ | _eklenecek_ | _eklenecek_ |
+Ekran görüntüsü testlerinin ürettiği görüntüler (sahte verilerle):
+
+| Zümrüt | Açık | Koyu |
+|---|---|---|
+| ![Zümrüt](test/golden/goldens/zumrut_ana_piyasa.png) | ![Açık](test/golden/goldens/acik_ana_piyasa.png) | ![Koyu](test/golden/goldens/koyu_ana_piyasa.png) |
 
 ## Mimari
 
@@ -89,6 +93,17 @@ Functions) üzerinden istek atmak gerekir.
 ```bash
 flutter analyze
 flutter test
+```
+
+`test/golden/` altındaki testler her ekranın üç temadaki görüntüsünü
+`test/golden/goldens/` içindeki PNG'lerle piksel piksel karşılaştırır.
+Zümrüt görüntüleri temalar eklenmeden önceki sürümden alındı, yani Zümrüt'ün
+görünüşü değişirse test kırılır. Yazı çizimi işletim sistemine göre biraz
+değiştiği için bu testler yalnızca Linux'ta çalışır, diğer sistemlerde
+atlanır. Bilerek bir görünüm değiştirdiysen görüntüleri yenile:
+
+```bash
+flutter test --update-goldens test/golden
 ```
 
 Firestore kurallarının testi (Java ve Node.js gerekir):
