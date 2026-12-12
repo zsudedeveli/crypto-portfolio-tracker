@@ -8,6 +8,7 @@ import '../providers/ayarlar_providerlari.dart';
 import '../providers/portfoy_providerlari.dart';
 import '../services/auth_servisi.dart';
 import '../theme/app_renkleri.dart';
+import '../theme/app_tema.dart';
 import '../utils/para_birimi.dart';
 import '../widgets/ortak.dart';
 import 'gizlilik_ekrani.dart';
@@ -19,6 +20,7 @@ class AyarlarEkrani extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kullanici = ref.watch(kullaniciProvider).value;
     final profil = ref.watch(profilProvider).value;
+    final tema = ref.watch(temaProvider);
     final birim = ref.watch(paraBirimiProvider);
     final bicim = ref.watch(paraBicimiProvider);
 
@@ -52,18 +54,40 @@ class AyarlarEkrani extends ConsumerWidget {
           const _Baslik('Görünüm'),
           _Kart(
             children: [
-              ListTile(
-                leading: Icon(
-                  Icons.dark_mode_outlined,
-                  color: context.renk.soluk,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Row(
+                  children: [
+                    Icon(Icons.palette_outlined, color: context.renk.soluk),
+                    const SizedBox(width: 16),
+                    Text('Tema', style: TextStyle(color: context.renk.baslik)),
+                  ],
                 ),
-                title: Text(
-                  'Tema',
-                  style: TextStyle(color: context.renk.baslik),
-                ),
-                subtitle: Text(
-                  'Koyu zümrüt. Şimdilik tek tema var.',
-                  style: TextStyle(color: context.renk.soluk, fontSize: 12),
+              ),
+              RadioGroup<TemaSecimi>(
+                groupValue: tema,
+                onChanged: (t) {
+                  if (t != null) ref.read(temaProvider.notifier).sec(t);
+                },
+                child: Column(
+                  children: [
+                    for (final t in TemaSecimi.values)
+                      RadioListTile<TemaSecimi>(
+                        value: t,
+                        activeColor: context.renk.vurgu,
+                        title: Text(
+                          t.etiket,
+                          style: TextStyle(color: context.renk.baslik),
+                        ),
+                        subtitle: Text(
+                          t.aciklama,
+                          style: TextStyle(
+                            color: context.renk.soluk,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

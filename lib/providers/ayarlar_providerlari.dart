@@ -1,4 +1,4 @@
-// Ayarlar: para birimi (telefonda saklanır) ve bildirim tercihi
+// Ayarlar: tema ve para birimi (telefonda saklanır) ve bildirim tercihi
 // (hesapta, Firestore'da saklanır).
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +6,54 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/varlik.dart';
 import '../services/hesap_servisi.dart';
+import '../theme/app_tema.dart';
 import '../utils/para_birimi.dart';
 import 'portfoy_providerlari.dart';
+
+/// Uygulama açılırken telefondan okunan tema (main.dart doldurur).
+/// Böylece ilk karede bile doğru tema görünür, Zümrüt'ten geçiş olmaz.
+final ilkTemaProvider = Provider<TemaSecimi?>((ref) => null);
+
+class TemaAyari extends Notifier<TemaSecimi> {
+  static const anahtar = 'tema';
+
+  @override
+  TemaSecimi build() {
+    final ilk = ref.read(ilkTemaProvider);
+    if (ilk != null) return ilk;
+    _yukle();
+    return TemaSecimi.zumrut;
+  }
+
+  Future<void> _yukle() async {
+    try {
+      final depo = await SharedPreferences.getInstance();
+      state = TemaSecimi.adindan(depo.getString(anahtar));
+    } catch (h) {
+      debugPrint('Tema ayarı okunamadı: $h');
+    }
+  }
+
+  Future<void> sec(TemaSecimi yeni) async {
+    state = yeni;
+    final depo = await SharedPreferences.getInstance();
+    await depo.setString(anahtar, yeni.name);
+  }
+
+  /// main.dart'ta, uygulama açılmadan önce kayıtlı temayı okur.
+  static Future<TemaSecimi> kayitliTema() async {
+    try {
+      final depo = await SharedPreferences.getInstance();
+      return TemaSecimi.adindan(depo.getString(anahtar));
+    } catch (h) {
+      debugPrint('Tema ayarı okunamadı: $h');
+      return TemaSecimi.zumrut;
+    }
+  }
+}
+
+/// Seçili tema: Zümrüt (varsayılan), Açık, Koyu ya da Sistem.
+final temaProvider = NotifierProvider<TemaAyari, TemaSecimi>(TemaAyari.new);
 
 class ParaBirimiAyari extends Notifier<ParaBirimi> {
   static const _anahtar = 'paraBirimi';

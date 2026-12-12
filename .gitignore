@@ -62,3 +62,6 @@ android/key.properties
 # Firestore kural testi
 firestore_kural_testi/node_modules/
 !firestore_kural_testi/firebase.json
+
+# Ekran görüntüsü testlerinin hata çıktıları
+test/golden/failures/

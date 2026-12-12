@@ -77,6 +77,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ada Yılmaz'), findsOneWidget);
 
+    // Tema seçenekleri eklendiği için para birimi ekranın altında kalıyor.
+    await tester.ensureVisible(find.text(ParaBirimi.usd.etiket));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(ParaBirimi.usd.etiket));
     await tester.pumpAndSettle();
     final depo = await SharedPreferences.getInstance();
