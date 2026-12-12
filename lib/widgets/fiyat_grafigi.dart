@@ -18,12 +18,12 @@ class FiyatGrafigi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (noktalar.length < 2) {
-      return const SizedBox(
+      return SizedBox(
         height: 200,
         child: Center(
           child: Text(
             'Bu aralık için yeterli veri yok',
-            style: TextStyle(color: Renk.soluk, fontSize: 12),
+            style: TextStyle(color: context.renk.soluk, fontSize: 12),
           ),
         ),
       );
@@ -38,7 +38,7 @@ class FiyatGrafigi extends StatelessWidget {
     final enYuksek = fiyatlar.reduce((a, b) => a > b ? a : b);
     final pay = (enYuksek - enDusuk) * 0.08;
     final yukseldi = noktalar.last.fiyat >= noktalar.first.fiyat;
-    final renk = yukseldi ? Renk.altin : Renk.yazi;
+    final renk = yukseldi ? context.renk.kar : context.renk.zarar;
 
     return SizedBox(
       height: 200,
@@ -51,13 +51,13 @@ class FiyatGrafigi extends StatelessWidget {
           titlesData: const FlTitlesData(show: false),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => Renk.arkaPlan,
+              getTooltipColor: (_) => context.renk.arkaPlan,
               fitInsideHorizontally: true,
               getTooltipItems: (dokunulan) => [
                 for (final d in dokunulan)
                   LineTooltipItem(
                     '${(bicim ?? tlFormat)(d.y)}\n${tarihYazi(noktalar[d.x.toInt()].zaman)}',
-                    const TextStyle(color: Renk.baslik, fontSize: 11),
+                    TextStyle(color: context.renk.baslik, fontSize: 11),
                   ),
               ],
             ),

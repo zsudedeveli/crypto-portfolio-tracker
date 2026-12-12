@@ -23,10 +23,10 @@ class AyarlarEkrani extends ConsumerWidget {
     final bicim = ref.watch(paraBicimiProvider);
 
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       appBar: AppBar(
-        backgroundColor: Renk.arkaPlan,
-        foregroundColor: Renk.baslik,
+        backgroundColor: context.renk.arkaPlan,
+        foregroundColor: context.renk.baslik,
         title: const Text('Ayarlar', style: TextStyle(fontSize: 16)),
       ),
       body: ListView(
@@ -35,29 +35,35 @@ class AyarlarEkrani extends ConsumerWidget {
           _Kart(
             children: [
               ListTile(
-                leading: const Icon(Icons.person_outline, color: Renk.altin),
+                leading: Icon(Icons.person_outline, color: context.renk.vurgu),
                 title: Text(
                   (profil?.adSoyad.isNotEmpty ?? false)
                       ? profil!.adSoyad
                       : (kullanici?.displayName ?? 'Kullanıcı'),
-                  style: const TextStyle(color: Renk.baslik),
+                  style: TextStyle(color: context.renk.baslik),
                 ),
                 subtitle: Text(
                   kullanici?.email ?? '',
-                  style: const TextStyle(color: Renk.soluk, fontSize: 12),
+                  style: TextStyle(color: context.renk.soluk, fontSize: 12),
                 ),
               ),
             ],
           ),
           const _Baslik('Görünüm'),
-          const _Kart(
+          _Kart(
             children: [
               ListTile(
-                leading: Icon(Icons.dark_mode_outlined, color: Renk.soluk),
-                title: Text('Tema', style: TextStyle(color: Renk.baslik)),
+                leading: Icon(
+                  Icons.dark_mode_outlined,
+                  color: context.renk.soluk,
+                ),
+                title: Text(
+                  'Tema',
+                  style: TextStyle(color: context.renk.baslik),
+                ),
                 subtitle: Text(
                   'Koyu zümrüt. Şimdilik tek tema var.',
-                  style: TextStyle(color: Renk.soluk, fontSize: 12),
+                  style: TextStyle(color: context.renk.soluk, fontSize: 12),
                 ),
               ),
             ],
@@ -75,10 +81,10 @@ class AyarlarEkrani extends ConsumerWidget {
                     for (final p in ParaBirimi.values)
                       RadioListTile<ParaBirimi>(
                         value: p,
-                        activeColor: Renk.altin,
+                        activeColor: context.renk.vurgu,
                         title: Text(
                           p.etiket,
-                          style: const TextStyle(color: Renk.baslik),
+                          style: TextStyle(color: context.renk.baslik),
                         ),
                       ),
                   ],
@@ -93,7 +99,7 @@ class AyarlarEkrani extends ConsumerWidget {
                       : 'Portföy ve analiz tutarları bu para biriminde '
                             'gösterilir. Dolar karşılığı TCMB kuruyla '
                             'hesaplanır. Piyasa fiyatları ₺ kalır.',
-                  style: const TextStyle(color: Renk.soluk, fontSize: 12),
+                  style: TextStyle(color: context.renk.soluk, fontSize: 12),
                 ),
               ),
             ],
@@ -102,19 +108,19 @@ class AyarlarEkrani extends ConsumerWidget {
           _Kart(
             children: [
               SwitchListTile(
-                activeThumbColor: Renk.altin,
+                activeThumbColor: context.renk.vurgu,
                 value: profil?.bildirimler ?? false,
                 onChanged: profil == null
                     ? null
                     : (acik) => _bildirimKaydet(context, ref, acik),
-                title: const Text(
+                title: Text(
                   'Bildirim almak istiyorum',
-                  style: TextStyle(color: Renk.baslik),
+                  style: TextStyle(color: context.renk.baslik),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Uygulama şu an bildirim göndermiyor. Tercihin hesabına '
                   'kaydedilir ve bildirimler eklendiğinde kullanılır.',
-                  style: TextStyle(color: Renk.soluk, fontSize: 12),
+                  style: TextStyle(color: context.renk.soluk, fontSize: 12),
                 ),
               ),
             ],
@@ -123,15 +129,15 @@ class AyarlarEkrani extends ConsumerWidget {
           _Kart(
             children: [
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.privacy_tip_outlined,
-                  color: Renk.soluk,
+                  color: context.renk.soluk,
                 ),
-                title: const Text(
+                title: Text(
                   'Gizlilik ve KVKK metni',
-                  style: TextStyle(color: Renk.baslik),
+                  style: TextStyle(color: context.renk.baslik),
                 ),
-                trailing: const Icon(Icons.chevron_right, color: Renk.soluk),
+                trailing: Icon(Icons.chevron_right, color: context.renk.soluk),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const GizlilikEkrani()),
                 ),
@@ -142,29 +148,29 @@ class AyarlarEkrani extends ConsumerWidget {
           _Kart(
             children: [
               ListTile(
-                leading: const Icon(Icons.logout, color: Renk.altin),
-                title: const Text(
+                leading: Icon(Icons.logout, color: context.renk.vurgu),
+                title: Text(
                   'Çıkış yap',
-                  style: TextStyle(color: Renk.altin),
+                  style: TextStyle(color: context.renk.vurgu),
                 ),
                 onTap: () async {
                   Navigator.of(context).popUntil((r) => r.isFirst);
                   await ref.read(authServisiProvider).cikisYap();
                 },
               ),
-              const Divider(color: Renk.cerceve, height: 1, thickness: 0.5),
+              Divider(color: context.renk.cerceve, height: 1, thickness: 0.5),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.delete_forever_outlined,
-                  color: Colors.redAccent,
+                  color: context.renk.hata,
                 ),
-                title: const Text(
+                title: Text(
                   'Hesabımı sil',
-                  style: TextStyle(color: Colors.redAccent),
+                  style: TextStyle(color: context.renk.hata),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Hesabın ve bütün verilerin kalıcı olarak silinir.',
-                  style: TextStyle(color: Renk.soluk, fontSize: 12),
+                  style: TextStyle(color: context.renk.soluk, fontSize: 12),
                 ),
                 onTap: () => hesapSilmeDiyalogu(context, ref),
               ),
@@ -201,34 +207,34 @@ Future<void> hesapSilmeDiyalogu(BuildContext context, WidgetRef ref) async {
     barrierDismissible: false,
     builder: (diyalog) => StatefulBuilder(
       builder: (diyalog, yenile) => AlertDialog(
-        backgroundColor: Renk.kart,
-        title: const Text(
+        backgroundColor: context.renk.kart,
+        title: Text(
           'Hesabını silmek istiyor musun?',
-          style: TextStyle(color: Renk.baslik, fontSize: 16),
+          style: TextStyle(color: context.renk.baslik, fontSize: 16),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Portföyün, kayıtlı değer geçmişin, favorilerin ve profilin '
               'kalıcı olarak silinir. Bu işlem geri alınamaz. Onaylamak '
               'için şifreni gir.',
-              style: TextStyle(color: Renk.yazi, fontSize: 13),
+              style: TextStyle(color: context.renk.yazi, fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: sifre,
               obscureText: true,
               enabled: !siliniyor,
-              style: const TextStyle(color: Renk.baslik),
-              decoration: alanSusu('Şifre'),
+              style: TextStyle(color: context.renk.baslik),
+              decoration: alanSusu(context, 'Şifre'),
             ),
             if (hata != null) ...[
               const SizedBox(height: 8),
               Text(
                 hata!,
-                style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                style: TextStyle(color: context.renk.hata, fontSize: 12),
               ),
             ],
           ],
@@ -236,7 +242,7 @@ Future<void> hesapSilmeDiyalogu(BuildContext context, WidgetRef ref) async {
         actions: [
           TextButton(
             onPressed: siliniyor ? null : () => Navigator.of(diyalog).pop(),
-            child: const Text('Vazgeç', style: TextStyle(color: Renk.soluk)),
+            child: Text('Vazgeç', style: TextStyle(color: context.renk.soluk)),
           ),
           TextButton(
             onPressed: siliniyor
@@ -273,9 +279,9 @@ Future<void> hesapSilmeDiyalogu(BuildContext context, WidgetRef ref) async {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text(
+                : Text(
                     'Kalıcı olarak sil',
-                    style: TextStyle(color: Colors.redAccent),
+                    style: TextStyle(color: context.renk.hata),
                   ),
           ),
         ],
@@ -292,7 +298,10 @@ class _Baslik extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-    child: Text(metin, style: const TextStyle(fontSize: 12, color: Renk.soluk)),
+    child: Text(
+      metin,
+      style: TextStyle(fontSize: 12, color: context.renk.soluk),
+    ),
   );
 }
 
@@ -304,10 +313,10 @@ class _Kart extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     // ListTile dokunma efektleri Material üzerinde çizilir; kartın
     // rengini burada verirsek efektler görünür kalır.
-    color: Renk.kart,
+    color: context.renk.kart,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: Renk.cerceve, width: 0.5),
+      side: BorderSide(color: context.renk.cerceve, width: 0.5),
     ),
     clipBehavior: Clip.antiAlias,
     child: Column(children: children),

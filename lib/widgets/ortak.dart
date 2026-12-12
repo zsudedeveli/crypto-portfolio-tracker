@@ -13,17 +13,17 @@ class TavsiyeNotu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 14, color: Renk.soluk),
+          Icon(Icons.info_outline, size: 14, color: context.renk.soluk),
           SizedBox(width: 6),
           Expanded(
             child: Text(
               metin,
-              style: TextStyle(fontSize: 11, color: Renk.soluk),
+              style: TextStyle(fontSize: 11, color: context.renk.soluk),
             ),
           ),
         ],
@@ -33,11 +33,12 @@ class TavsiyeNotu extends StatelessWidget {
 }
 
 /// Yuvarlak köşeli, ince çerçeveli kart görünümü.
-BoxDecoration kartSusu({double yaricap = 12}) => BoxDecoration(
-  color: Renk.kart,
-  borderRadius: BorderRadius.circular(yaricap),
-  border: Border.all(color: Renk.cerceve, width: 0.5),
-);
+BoxDecoration kartSusu(BuildContext context, {double yaricap = 12}) =>
+    BoxDecoration(
+      color: context.renk.kart,
+      borderRadius: BorderRadius.circular(yaricap),
+      border: Border.all(color: context.renk.cerceve, width: 0.5),
+    );
 
 /// Bir şey ters gidince gösterilen kutu ("Tekrar dene" butonuyla).
 class HataKutusu extends StatelessWidget {
@@ -57,23 +58,23 @@ class HataKutusu extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: kartSusu(),
+      decoration: kartSusu(context),
       child: Column(
         children: [
-          Icon(ikon, color: Renk.soluk, size: 32),
+          Icon(ikon, color: context.renk.soluk, size: 32),
           const SizedBox(height: 8),
           Text(
             mesaj,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Renk.yazi, fontSize: 13),
+            style: TextStyle(color: context.renk.yazi, fontSize: 13),
           ),
           if (tekrarDene != null) ...[
             const SizedBox(height: 8),
             TextButton(
               onPressed: tekrarDene,
-              child: const Text(
+              child: Text(
                 'Tekrar dene',
-                style: TextStyle(color: Renk.altin),
+                style: TextStyle(color: context.renk.vurgu),
               ),
             ),
           ],
@@ -84,7 +85,7 @@ class HataKutusu extends StatelessWidget {
 }
 
 /// Form alanları için ortak görünüm.
-InputDecoration alanSusu(String etiket, {String? ipucu}) {
+InputDecoration alanSusu(BuildContext context, String etiket, {String? ipucu}) {
   OutlineInputBorder cerceve(Color renk) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(10),
     borderSide: BorderSide(color: renk),
@@ -92,16 +93,16 @@ InputDecoration alanSusu(String etiket, {String? ipucu}) {
   return InputDecoration(
     labelText: etiket,
     hintText: ipucu,
-    labelStyle: const TextStyle(color: Renk.soluk, fontSize: 12),
-    hintStyle: const TextStyle(color: Renk.cokSoluk, fontSize: 12),
+    labelStyle: TextStyle(color: context.renk.soluk, fontSize: 12),
+    hintStyle: TextStyle(color: context.renk.cokSoluk, fontSize: 12),
     filled: true,
-    fillColor: Renk.arkaPlan,
+    fillColor: context.renk.arkaPlan,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-    border: cerceve(Renk.cerceve),
-    enabledBorder: cerceve(Renk.cerceve),
-    focusedBorder: cerceve(Renk.altin),
-    errorBorder: cerceve(Colors.redAccent),
-    focusedErrorBorder: cerceve(Colors.redAccent),
+    border: cerceve(context.renk.cerceve),
+    enabledBorder: cerceve(context.renk.cerceve),
+    focusedBorder: cerceve(context.renk.vurgu),
+    errorBorder: cerceve(context.renk.hata),
+    focusedErrorBorder: cerceve(context.renk.hata),
   );
 }
 

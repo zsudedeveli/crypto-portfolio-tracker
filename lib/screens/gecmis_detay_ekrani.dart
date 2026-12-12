@@ -64,10 +64,10 @@ class _GecmisDetayEkraniState extends ConsumerState<GecmisDetayEkrani> {
     final veri = ref.watch(widget.provider);
 
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       appBar: AppBar(
-        backgroundColor: Renk.arkaPlan,
-        foregroundColor: Renk.baslik,
+        backgroundColor: context.renk.arkaPlan,
+        foregroundColor: context.renk.baslik,
         title: Text(widget.baslik),
       ),
       body: ListView(
@@ -100,22 +100,22 @@ class _GecmisDetayEkraniState extends ConsumerState<GecmisDetayEkrani> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
-                    decoration: kartSusu(),
+                    decoration: kartSusu(context),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           _bicimle(son.fiyat),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w500,
-                            color: Renk.baslik,
+                            color: context.renk.baslik,
                           ),
                         ),
                         Text(
                           'Son veri: ${tarihYazi(son.zaman)}',
-                          style: const TextStyle(
-                            color: Renk.soluk,
+                          style: TextStyle(
+                            color: context.renk.soluk,
                             fontSize: 12,
                           ),
                         ),
@@ -131,12 +131,12 @@ class _GecmisDetayEkraniState extends ConsumerState<GecmisDetayEkrani> {
                           label: Text(a.etiket),
                           selected: _aralik == a,
                           onSelected: (_) => setState(() => _aralik = a),
-                          selectedColor: Renk.altin,
-                          backgroundColor: Renk.kart,
+                          selectedColor: context.renk.vurgu,
+                          backgroundColor: context.renk.kart,
                           labelStyle: TextStyle(
                             color: _aralik == a
-                                ? Renk.altinUstuYazi
-                                : Renk.yazi,
+                                ? context.renk.vurguUstuYazi
+                                : context.renk.yazi,
                           ),
                         ),
                     ],
@@ -147,7 +147,7 @@ class _GecmisDetayEkraniState extends ConsumerState<GecmisDetayEkrani> {
                     const SizedBox(height: 8),
                     Text(
                       '${_aralik.etiket} değişim: ${yuzdeFormat(degisim)}',
-                      style: const TextStyle(color: Renk.soluk, fontSize: 12),
+                      style: TextStyle(color: context.renk.soluk, fontSize: 12),
                     ),
                   ],
                 ],
@@ -157,7 +157,7 @@ class _GecmisDetayEkraniState extends ConsumerState<GecmisDetayEkrani> {
           const SizedBox(height: 8),
           Text(
             widget.kaynak,
-            style: const TextStyle(color: Renk.cokSoluk, fontSize: 11),
+            style: TextStyle(color: context.renk.cokSoluk, fontSize: 11),
           ),
           const TavsiyeNotu(),
         ],

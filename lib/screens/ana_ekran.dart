@@ -38,7 +38,7 @@ class _AnaEkraniState extends State<AnaEkran> {
     final ilkHarf = user?.email?.substring(0, 1).toUpperCase() ?? 'K';
 
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       body: SafeArea(
         child: Stack(
           children: [
@@ -55,18 +55,21 @@ class _AnaEkraniState extends State<AnaEkran> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Merhaba,',
-                            style: TextStyle(fontSize: 12, color: Renk.soluk),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.renk.soluk,
+                            ),
                           ),
                           Text(
                             user?.displayName ??
                                 user?.email?.split('@')[0] ??
                                 'Kullanıcı',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
-                              color: Renk.baslik,
+                              color: context.renk.baslik,
                             ),
                           ),
                         ],
@@ -78,16 +81,16 @@ class _AnaEkraniState extends State<AnaEkran> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: Renk.altin,
+                            color: context.renk.vurgu,
                             borderRadius: BorderRadius.circular(19),
                           ),
                           child: Center(
                             child: Text(
                               ilkHarf,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
-                                color: Renk.altinUstuYazi,
+                                color: context.renk.vurguUstuYazi,
                               ),
                             ),
                           ),
@@ -127,33 +130,36 @@ class _AnaEkraniState extends State<AnaEkran> {
                   child: Container(
                     width: 170,
                     decoration: BoxDecoration(
-                      color: Renk.kart,
+                      color: context.renk.kart,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Renk.cerceve, width: 0.5),
+                      border: Border.all(
+                        color: context.renk.cerceve,
+                        width: 0.5,
+                      ),
                     ),
                     child: Column(
                       children: [
                         _profilMenuItem(
                           icon: Icons.person_outline,
                           metin: 'Profilim',
-                          renk: Renk.baslik,
+                          renk: context.renk.baslik,
                           onTap: _ayarlariAc,
                         ),
                         _profilMenuItem(
                           icon: Icons.settings_outlined,
                           metin: 'Ayarlar',
-                          renk: Renk.baslik,
+                          renk: context.renk.baslik,
                           onTap: _ayarlariAc,
                         ),
-                        const Divider(
-                          color: Renk.cerceve,
+                        Divider(
+                          color: context.renk.cerceve,
                           thickness: 0.5,
                           height: 1,
                         ),
                         _profilMenuItem(
                           icon: Icons.logout,
                           metin: 'Çıkış yap',
-                          renk: Renk.altin,
+                          renk: context.renk.vurgu,
                           onTap: cikisYap,
                         ),
                       ],
@@ -167,9 +173,9 @@ class _AnaEkraniState extends State<AnaEkran> {
 
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Renk.kart,
-          border: const Border(
-            top: BorderSide(color: Renk.cerceve, width: 0.5),
+          color: context.renk.kart,
+          border: Border(
+            top: BorderSide(color: context.renk.cerceve, width: 0.5),
           ),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(20),
@@ -199,13 +205,17 @@ class _AnaEkraniState extends State<AnaEkran> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(ikon, color: aktif ? Renk.altin : Renk.soluk, size: 22),
+          Icon(
+            ikon,
+            color: aktif ? context.renk.vurgu : context.renk.soluk,
+            size: 22,
+          ),
           const SizedBox(height: 4),
           Text(
             metin,
             style: TextStyle(
               fontSize: 10,
-              color: aktif ? Renk.altin : Renk.soluk,
+              color: aktif ? context.renk.vurgu : context.renk.soluk,
             ),
           ),
         ],

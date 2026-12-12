@@ -134,7 +134,7 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
         Text(
           tamam ? '✓' : '○',
           style: TextStyle(
-            color: tamam ? Renk.altin : Renk.soluk,
+            color: tamam ? context.renk.vurgu : context.renk.soluk,
             fontSize: 14,
           ),
         ),
@@ -142,7 +142,7 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
         Text(
           metin,
           style: TextStyle(
-            color: tamam ? Renk.altin : Renk.soluk,
+            color: tamam ? context.renk.vurgu : context.renk.soluk,
             fontSize: 12,
           ),
         ),
@@ -153,21 +153,21 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
   InputDecoration _inputDecor(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Renk.soluk, fontSize: 12),
+      labelStyle: TextStyle(color: context.renk.soluk, fontSize: 12),
       filled: true,
-      fillColor: Renk.arkaPlan,
+      fillColor: context.renk.arkaPlan,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Renk.cerceve),
+        borderSide: BorderSide(color: context.renk.cerceve),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Renk.cerceve),
+        borderSide: BorderSide(color: context.renk.cerceve),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Renk.altin),
+        borderSide: BorderSide(color: context.renk.vurgu),
       ),
     );
   }
@@ -175,21 +175,21 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
   InputDecoration _dropdownDecor(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Renk.soluk, fontSize: 13),
+      hintStyle: TextStyle(color: context.renk.soluk, fontSize: 13),
       filled: true,
-      fillColor: Renk.arkaPlan,
+      fillColor: context.renk.arkaPlan,
       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Renk.cerceve),
+        borderSide: BorderSide(color: context.renk.cerceve),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Renk.cerceve),
+        borderSide: BorderSide(color: context.renk.cerceve),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Renk.altin),
+        borderSide: BorderSide(color: context.renk.vurgu),
       ),
     );
   }
@@ -199,7 +199,7 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
     bool hepsiTamam = k1 && k2 && k3;
 
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -214,28 +214,28 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: Renk.altin,
+                        color: context.renk.vurgu,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.person_add,
-                        color: Renk.altinUstuYazi,
+                        color: context.renk.vurguUstuYazi,
                         size: 28,
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'Hesap oluştur',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w500,
-                        color: Renk.baslik,
+                        color: context.renk.baslik,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Portföyünü takip etmeye başla',
-                      style: TextStyle(fontSize: 13, color: Renk.soluk),
+                      style: TextStyle(fontSize: 13, color: context.renk.soluk),
                     ),
                   ],
                 ),
@@ -247,7 +247,7 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                   Expanded(
                     child: TextField(
                       controller: adController,
-                      style: const TextStyle(color: Renk.yazi),
+                      style: TextStyle(color: context.renk.yazi),
                       decoration: _inputDecor('Ad'),
                     ),
                   ),
@@ -255,7 +255,7 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                   Expanded(
                     child: TextField(
                       controller: soyadController,
-                      style: const TextStyle(color: Renk.yazi),
+                      style: TextStyle(color: context.renk.yazi),
                       decoration: _inputDecor('Soyad'),
                     ),
                   ),
@@ -263,9 +263,9 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
               ),
               const SizedBox(height: 14),
 
-              const Text(
+              Text(
                 'Doğum tarihi',
-                style: TextStyle(fontSize: 12, color: Renk.soluk),
+                style: TextStyle(fontSize: 12, color: context.renk.soluk),
               ),
               const SizedBox(height: 6),
 
@@ -274,13 +274,13 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                   Expanded(
                     child: DropdownButtonFormField<int>(
                       initialValue: secilenGun,
-                      dropdownColor: Renk.kart,
-                      style: const TextStyle(color: Renk.yazi, fontSize: 13),
+                      dropdownColor: context.renk.kart,
+                      style: TextStyle(color: context.renk.yazi, fontSize: 13),
                       decoration: _dropdownDecor('Gün'),
                       isExpanded: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.keyboard_arrow_down,
-                        color: Renk.soluk,
+                        color: context.renk.soluk,
                         size: 18,
                       ),
                       items: List.generate(31, (i) => i + 1)
@@ -297,13 +297,13 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                     flex: 2,
                     child: DropdownButtonFormField<String>(
                       initialValue: secilenAy,
-                      dropdownColor: Renk.kart,
-                      style: const TextStyle(color: Renk.yazi, fontSize: 13),
+                      dropdownColor: context.renk.kart,
+                      style: TextStyle(color: context.renk.yazi, fontSize: 13),
                       decoration: _dropdownDecor('Ay'),
                       isExpanded: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.keyboard_arrow_down,
-                        color: Renk.soluk,
+                        color: context.renk.soluk,
                         size: 18,
                       ),
                       items: aylar
@@ -319,13 +319,13 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                     flex: 2,
                     child: DropdownButtonFormField<int>(
                       initialValue: secilenYil,
-                      dropdownColor: Renk.kart,
-                      style: const TextStyle(color: Renk.yazi, fontSize: 13),
+                      dropdownColor: context.renk.kart,
+                      style: TextStyle(color: context.renk.yazi, fontSize: 13),
                       decoration: _dropdownDecor('Yıl'),
                       isExpanded: true,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.keyboard_arrow_down,
-                        color: Renk.soluk,
+                        color: context.renk.soluk,
                         size: 18,
                       ),
                       items: List.generate(60, (i) => 2010 - i)
@@ -344,7 +344,7 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
-                style: const TextStyle(color: Renk.yazi),
+                style: TextStyle(color: context.renk.yazi),
                 decoration: _inputDecor('E-posta'),
               ),
               const SizedBox(height: 14),
@@ -353,12 +353,12 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                 controller: sifreController,
                 obscureText: !sifreGoster,
                 onChanged: sifreKontrol,
-                style: const TextStyle(color: Renk.yazi),
+                style: TextStyle(color: context.renk.yazi),
                 decoration: _inputDecor('Şifre').copyWith(
                   suffixIcon: IconButton(
                     icon: Icon(
                       sifreGoster ? Icons.visibility : Icons.visibility_off,
-                      color: Renk.soluk,
+                      color: context.renk.soluk,
                       size: 20,
                     ),
                     onPressed: () => setState(() => sifreGoster = !sifreGoster),
@@ -370,14 +370,14 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
               TextField(
                 controller: sifreTekrarController,
                 obscureText: !sifreTekrarGoster,
-                style: const TextStyle(color: Renk.yazi),
+                style: TextStyle(color: context.renk.yazi),
                 decoration: _inputDecor('Şifre tekrar').copyWith(
                   suffixIcon: IconButton(
                     icon: Icon(
                       sifreTekrarGoster
                           ? Icons.visibility
                           : Icons.visibility_off,
-                      color: Renk.soluk,
+                      color: context.renk.soluk,
                       size: 20,
                     ),
                     onPressed: () =>
@@ -391,9 +391,9 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Renk.arkaPlan,
+                  color: context.renk.arkaPlan,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Renk.cerceve, width: 0.5),
+                  border: Border.all(color: context.renk.cerceve, width: 0.5),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,20 +410,20 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
 
               // İlk kayıtta zorunlu yasal uyarı.
               Container(
-                decoration: kartSusu(yaricap: 10),
+                decoration: kartSusu(context, yaricap: 10),
                 child: CheckboxListTile(
                   value: uyariOnay,
                   onChanged: (v) => setState(() => uyariOnay = v ?? false),
-                  activeColor: Renk.altin,
-                  checkColor: Renk.altinUstuYazi,
+                  activeColor: context.renk.vurgu,
+                  checkColor: context.renk.vurguUstuYazi,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text(
+                  title: Text(
                     TavsiyeNotu.metin,
-                    style: TextStyle(fontSize: 12, color: Renk.baslik),
+                    style: TextStyle(fontSize: 12, color: context.renk.baslik),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Okudum ve anladım.',
-                    style: TextStyle(fontSize: 11, color: Renk.soluk),
+                    style: TextStyle(fontSize: 11, color: context.renk.soluk),
                   ),
                 ),
               ),
@@ -436,8 +436,8 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                       ? kayitOl
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Renk.altin,
-                    disabledBackgroundColor: Renk.pasifButon,
+                    backgroundColor: context.renk.vurgu,
+                    disabledBackgroundColor: context.renk.pasifButon,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -449,8 +449,8 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: hepsiTamam && uyariOnay
-                          ? Renk.altinUstuYazi
-                          : Renk.cokSoluk,
+                          ? context.renk.vurguUstuYazi
+                          : context.renk.cokSoluk,
                     ),
                   ),
                 ),
@@ -461,16 +461,16 @@ class _KayitEkraniState extends ConsumerState<KayitEkrani> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Hesabın var mı?',
-                      style: TextStyle(color: Renk.soluk, fontSize: 13),
+                      style: TextStyle(color: context.renk.soluk, fontSize: 13),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text(
+                      child: Text(
                         'Giriş yap',
                         style: TextStyle(
-                          color: Renk.altin,
+                          color: context.renk.vurgu,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

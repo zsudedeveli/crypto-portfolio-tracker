@@ -34,8 +34,10 @@ class _Yonlendirici extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kullanici = ref.watch(kullaniciProvider);
     return kullanici.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: Renk.altin)),
+      loading: () => Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: context.renk.vurgu),
+        ),
       ),
       error: (_, _) => const GirisEkrani(),
       data: (user) {

@@ -40,16 +40,16 @@ class _VarlikDetayEkraniState extends ConsumerState<VarlikDetayEkrani> {
     }
 
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       appBar: AppBar(
-        backgroundColor: Renk.arkaPlan,
-        foregroundColor: Renk.baslik,
+        backgroundColor: context.renk.arkaPlan,
+        foregroundColor: context.renk.baslik,
         title: Text('$s / TRY'),
         actions: [FavoriDugmesi(sembol: s)],
       ),
       body: RefreshIndicator(
-        color: Renk.altin,
-        backgroundColor: Renk.kart,
+        color: context.renk.vurgu,
+        backgroundColor: context.renk.kart,
         onRefresh: yenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -74,10 +74,12 @@ class _VarlikDetayEkraniState extends ConsumerState<VarlikDetayEkrani> {
                     label: Text(a.etiket),
                     selected: _aralik == a,
                     onSelected: (_) => setState(() => _aralik = a),
-                    selectedColor: Renk.altin,
-                    backgroundColor: Renk.kart,
+                    selectedColor: context.renk.vurgu,
+                    backgroundColor: context.renk.kart,
                     labelStyle: TextStyle(
-                      color: _aralik == a ? Renk.altinUstuYazi : Renk.yazi,
+                      color: _aralik == a
+                          ? context.renk.vurguUstuYazi
+                          : context.renk.yazi,
                     ),
                   ),
               ],
@@ -97,17 +99,17 @@ class _VarlikDetayEkraniState extends ConsumerState<VarlikDetayEkrani> {
                     const SizedBox(height: 8),
                     Text(
                       '${_aralik.etiket} değişim: ${yuzdeFormat((noktalar.last.fiyat / noktalar.first.fiyat - 1) * 100)}',
-                      style: const TextStyle(color: Renk.soluk, fontSize: 12),
+                      style: TextStyle(color: context.renk.soluk, fontSize: 12),
                     ),
                   ],
                 ],
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Kaynak: Binance herkese açık piyasa verisi. Fiyatlar 30 '
               'saniyede bir yenilenir ve gecikmeli olabilir.',
-              style: TextStyle(color: Renk.cokSoluk, fontSize: 11),
+              style: TextStyle(color: context.renk.cokSoluk, fontSize: 11),
             ),
             const TavsiyeNotu(),
           ],
@@ -126,22 +128,22 @@ class _OzetBlok extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: kartSusu(),
+      decoration: kartSusu(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             tlFormat(v.fiyat),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w500,
-              color: Renk.baslik,
+              color: context.renk.baslik,
             ),
           ),
           Text(
             '24 saat: ${yuzdeFormat(v.yuzde24s)}',
             style: TextStyle(
-              color: v.yuzde24s >= 0 ? Renk.altin : Renk.yazi,
+              color: v.yuzde24s >= 0 ? context.renk.kar : context.renk.zarar,
               fontSize: 13,
             ),
           ),
@@ -149,7 +151,7 @@ class _OzetBlok extends StatelessWidget {
           Text(
             '24 saatin en yükseği ${tlFormat(v.yuksek24s)} · '
             'en düşüğü ${tlFormat(v.dusuk24s)}',
-            style: const TextStyle(color: Renk.soluk, fontSize: 12),
+            style: TextStyle(color: context.renk.soluk, fontSize: 12),
           ),
         ],
       ),

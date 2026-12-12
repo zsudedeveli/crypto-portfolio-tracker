@@ -20,7 +20,7 @@ class FavoriDugmesi extends ConsumerWidget {
       tooltip: favori ? 'Favorilerden çıkar' : 'Favorilere ekle',
       icon: Icon(
         favori ? Icons.star : Icons.star_border,
-        color: favori ? Renk.altin : Renk.soluk,
+        color: favori ? context.renk.vurgu : context.renk.soluk,
       ),
       onPressed: () async {
         final servis = ref.read(favoriServisiProvider);

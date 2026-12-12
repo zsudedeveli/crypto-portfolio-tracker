@@ -38,7 +38,11 @@ class _PariltiState extends State<Parilti> with SingleTickerProviderStateMixin {
           shaderCallback: (alan) => LinearGradient(
             begin: Alignment(x - 1, 0),
             end: Alignment(x + 1, 0),
-            colors: const [Renk.kart, Renk.cerceve, Renk.kart],
+            colors: [
+              context.renk.kart,
+              context.renk.cerceve,
+              context.renk.kart,
+            ],
             stops: const [0.3, 0.5, 0.7],
           ).createShader(alan),
           child: child,
@@ -64,7 +68,7 @@ class IskeletListe extends StatelessWidget {
               height: 64,
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                color: Renk.kart,
+                color: context.renk.kart,
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
@@ -86,7 +90,7 @@ class IskeletKutu extends StatelessWidget {
       child: Container(
         height: yukseklik,
         decoration: BoxDecoration(
-          color: Renk.kart,
+          color: context.renk.kart,
           borderRadius: BorderRadius.circular(12),
         ),
       ),

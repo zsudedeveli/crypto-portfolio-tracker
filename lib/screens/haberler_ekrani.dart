@@ -41,8 +41,8 @@ class _HaberlerEkraniState extends ConsumerState<HaberlerEkrani> {
     final duyurular = ref.watch(duyurularProvider);
 
     return RefreshIndicator(
-      color: Renk.altin,
-      backgroundColor: Renk.kart,
+      color: context.renk.vurgu,
+      backgroundColor: context.renk.kart,
       onRefresh: _yenile,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -74,12 +74,12 @@ class _HaberlerEkraniState extends ConsumerState<HaberlerEkrani> {
               return [for (final d in gosterilen) _DuyuruKarti(d)];
             },
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'Kaynak: Türkiye Cumhuriyet Merkez Bankası (tcmb.gov.tr). '
               'Duyuru metinleri TCMB\'ye aittir ve TCMB sitesinde açılır.',
-              style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+              style: TextStyle(fontSize: 11, color: context.renk.cokSoluk),
             ),
           ),
           const TavsiyeNotu(),
@@ -94,12 +94,12 @@ class _HaberlerEkraniState extends ConsumerState<HaberlerEkrani> {
       label: Text(etiket),
       selected: secili,
       onSelected: (_) => setState(() => _filtre = k),
-      selectedColor: Renk.altin,
-      backgroundColor: Renk.kart,
-      side: const BorderSide(color: Renk.cerceve, width: 0.5),
+      selectedColor: context.renk.vurgu,
+      backgroundColor: context.renk.kart,
+      side: BorderSide(color: context.renk.cerceve, width: 0.5),
       labelStyle: TextStyle(
         fontSize: 12,
-        color: secili ? Renk.altinUstuYazi : Renk.soluk,
+        color: secili ? context.renk.vurguUstuYazi : context.renk.soluk,
       ),
       showCheckmark: false,
     );
@@ -135,10 +135,10 @@ class _DuyuruKarti extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: Renk.kart,
+        color: context.renk.kart,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Renk.cerceve, width: 0.5),
+          side: BorderSide(color: context.renk.cerceve, width: 0.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -150,9 +150,9 @@ class _DuyuruKarti extends StatelessWidget {
               children: [
                 Text(
                   d.baslik,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
-                    color: Renk.baslik,
+                    color: context.renk.baslik,
                     height: 1.3,
                   ),
                 ),
@@ -161,15 +161,22 @@ class _DuyuruKarti extends StatelessWidget {
                   children: [
                     Text(
                       d.kategori.etiket,
-                      style: const TextStyle(fontSize: 11, color: Renk.altin),
+                      style: TextStyle(fontSize: 11, color: context.renk.vurgu),
                     ),
                     if (tarih != null)
                       Text(
                         '  ·  ${tarihYazi(tarih)}',
-                        style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: context.renk.soluk,
+                        ),
                       ),
                     const Spacer(),
-                    const Icon(Icons.open_in_new, size: 14, color: Renk.soluk),
+                    Icon(
+                      Icons.open_in_new,
+                      size: 14,
+                      color: context.renk.soluk,
+                    ),
                   ],
                 ),
               ],

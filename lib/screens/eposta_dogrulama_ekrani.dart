@@ -61,21 +61,25 @@ class _EpostaDogrulamaEkraniState extends ConsumerState<EpostaDogrulamaEkrani> {
     final eposta = servis.kullanici?.email ?? 'e-posta adresine';
 
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.mark_email_unread, color: Renk.altin, size: 56),
+              Icon(
+                Icons.mark_email_unread,
+                color: context.renk.vurgu,
+                size: 56,
+              ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'E-postanı doğrula',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w500,
-                  color: Renk.baslik,
+                  color: context.renk.baslik,
                 ),
               ),
               const SizedBox(height: 12),
@@ -84,7 +88,7 @@ class _EpostaDogrulamaEkraniState extends ConsumerState<EpostaDogrulamaEkrani> {
                 'Bağlantıya tıkladıktan sonra bu ekran kendiliğinden geçer. '
                 'Gelmediyse gereksiz (spam) klasörüne de bak.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: Renk.yazi),
+                style: TextStyle(fontSize: 13, color: context.renk.yazi),
               ),
               const SizedBox(height: 28),
               SizedBox(
@@ -101,12 +105,15 @@ class _EpostaDogrulamaEkraniState extends ConsumerState<EpostaDogrulamaEkrani> {
                           }
                         }, ''),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Renk.altin,
+                    backgroundColor: context.renk.vurgu,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Doğruladım, devam et',
-                    style: TextStyle(color: Renk.altinUstuYazi, fontSize: 15),
+                    style: TextStyle(
+                      color: context.renk.vurguUstuYazi,
+                      fontSize: 15,
+                    ),
                   ),
                 ),
               ),
@@ -117,16 +124,16 @@ class _EpostaDogrulamaEkraniState extends ConsumerState<EpostaDogrulamaEkrani> {
                         servis.dogrulamaEpostasiGonder,
                         'Doğrulama e-postası yeniden gönderildi',
                       ),
-                child: const Text(
+                child: Text(
                   'E-postayı tekrar gönder',
-                  style: TextStyle(color: Renk.altin),
+                  style: TextStyle(color: context.renk.vurgu),
                 ),
               ),
               TextButton(
                 onPressed: servis.cikisYap,
-                child: const Text(
+                child: Text(
                   'Çıkış yap',
-                  style: TextStyle(color: Renk.soluk),
+                  style: TextStyle(color: context.renk.soluk),
                 ),
               ),
               const TavsiyeNotu(),

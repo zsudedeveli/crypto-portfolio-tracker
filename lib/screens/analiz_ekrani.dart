@@ -53,8 +53,8 @@ class _AnalizEkraniState extends ConsumerState<AnalizEkrani> {
     final desteklenir = PortfoyServisi.firestoreDestekleniyor;
 
     return RefreshIndicator(
-      color: Renk.altin,
-      backgroundColor: Renk.kart,
+      color: context.renk.vurgu,
+      backgroundColor: context.renk.kart,
       onRefresh: _yenile,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -122,12 +122,12 @@ class _AnalizEkraniState extends ConsumerState<AnalizEkrani> {
       ),
       const _Bolum(baslik: 'Reel getiri (enflasyona göre)', child: _Reel()),
       if (ozet.eksikFiyatVar)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 8),
           child: Text(
             'Bazı varlıkların güncel fiyatı alınamadı; onlar maliyetiyle '
             'hesaba katıldı.',
-            style: TextStyle(fontSize: 11, color: Renk.soluk),
+            style: TextStyle(fontSize: 11, color: context.renk.soluk),
           ),
         ),
     ];
@@ -147,7 +147,7 @@ class _Bolum extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: kartSusu(yaricap: 16),
+      decoration: kartSusu(context, yaricap: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -156,10 +156,10 @@ class _Bolum extends StatelessWidget {
               Expanded(
                 child: Text(
                   baslik,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: Renk.baslik,
+                    color: context.renk.baslik,
                   ),
                 ),
               ),
@@ -188,15 +188,17 @@ class _Cip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: secili ? Renk.altin : Colors.transparent,
+          color: secili ? context.renk.vurgu : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: secili ? Renk.altin : Renk.cerceve),
+          border: Border.all(
+            color: secili ? context.renk.vurgu : context.renk.cerceve,
+          ),
         ),
         child: Text(
           metin,
           style: TextStyle(
             fontSize: 11,
-            color: secili ? Renk.altinUstuYazi : Renk.soluk,
+            color: secili ? context.renk.vurguUstuYazi : context.renk.soluk,
           ),
         ),
       ),
@@ -215,21 +217,27 @@ class _Siralama extends ConsumerWidget {
     final para = ref.watch(paraBicimiProvider);
     final sirali = ozet.getiriSirali();
     if (sirali.isEmpty) {
-      return const Text(
+      return Text(
         'Güncel fiyat alınamadığı için sıralama yapılamadı.',
-        style: TextStyle(fontSize: 12, color: Renk.soluk),
+        style: TextStyle(fontSize: 12, color: context.renk.soluk),
       );
     }
     return Column(
       children: [
-        _satir('En çok kazandıran', sirali.first, para),
-        if (sirali.length > 1) _satir('En çok kaybettiren', sirali.last, para),
+        _satir(context, 'En çok kazandıran', sirali.first, para),
+        if (sirali.length > 1)
+          _satir(context, 'En çok kaybettiren', sirali.last, para),
       ],
     );
   }
 
-  Widget _satir(String etiket, VarlikDurumu d, ParaBicimi para) {
-    final renk = d.karZarar >= 0 ? Renk.altin : Renk.yazi;
+  Widget _satir(
+    BuildContext context,
+    String etiket,
+    VarlikDurumu d,
+    ParaBicimi para,
+  ) {
+    final renk = d.karZarar >= 0 ? context.renk.kar : context.renk.zarar;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -240,11 +248,11 @@ class _Siralama extends ConsumerWidget {
               children: [
                 Text(
                   etiket,
-                  style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                  style: TextStyle(fontSize: 11, color: context.renk.soluk),
                 ),
                 Text(
                   d.varlik.sembol,
-                  style: const TextStyle(fontSize: 14, color: Renk.baslik),
+                  style: TextStyle(fontSize: 14, color: context.renk.baslik),
                 ),
               ],
             ),
@@ -258,7 +266,7 @@ class _Siralama extends ConsumerWidget {
               ),
               Text(
                 para(d.karZarar),
-                style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                style: TextStyle(fontSize: 11, color: context.renk.soluk),
               ),
             ],
           ),
@@ -282,15 +290,15 @@ class _DegerGecmisi extends ConsumerWidget {
       loading: () => const IskeletKutu(yukseklik: 160),
       error: (h, _) => Text(
         PortfoyServisi.hataMesaji(h),
-        style: const TextStyle(fontSize: 12, color: Renk.soluk),
+        style: TextStyle(fontSize: 12, color: context.renk.soluk),
       ),
       data: (hepsi) {
         final noktalar = araligaGoreSuz(hepsi, aralik);
         if (noktalar.length < 2) {
-          return const Text(
+          return Text(
             'Grafik, uygulamayı açtığın günlerde kaydedilen değerlerden '
             'oluşur. Birkaç gün sonra burada çizgi görünecek.',
-            style: TextStyle(fontSize: 12, color: Renk.soluk),
+            style: TextStyle(fontSize: 12, color: context.renk.soluk),
           );
         }
         final degisim = (noktalar.last.fiyat / noktalar.first.fiyat - 1) * 100;
@@ -308,7 +316,7 @@ class _DegerGecmisi extends ConsumerWidget {
             Text(
               'Bu aralıkta değer değişimi: ${yuzdeFormat(degisim)}. '
               'Yeni alımlar da değeri artırır.',
-              style: const TextStyle(fontSize: 11, color: Renk.soluk),
+              style: TextStyle(fontSize: 11, color: context.renk.soluk),
             ),
           ],
         );
@@ -331,14 +339,14 @@ class _Reel extends ConsumerWidget {
         h is PiyasaHatasi
             ? 'TÜFE verisi alınamadı: ${h.mesaj}'
             : 'Reel getiri hesaplanamadı.',
-        style: const TextStyle(fontSize: 12, color: Renk.soluk),
+        style: TextStyle(fontSize: 12, color: context.renk.soluk),
       ),
       data: (r) {
         if (r.bos) {
-          return const Text(
+          return Text(
             'Hesaplamak için alış tarihi ve güncel fiyatı olan bir varlık '
             'gerekiyor.',
-            style: TextStyle(fontSize: 12, color: Renk.soluk),
+            style: TextStyle(fontSize: 12, color: context.renk.soluk),
           );
         }
         return Column(
@@ -364,7 +372,7 @@ class _Reel extends ConsumerWidget {
                   '${r.hesaplanamayan} varlık, fiyatı ya da alış ayının '
                       'TÜFE verisi olmadığı için hesaba katılmadı.',
               ].join(' '),
-              style: const TextStyle(fontSize: 11, color: Renk.soluk),
+              style: TextStyle(fontSize: 11, color: context.renk.soluk),
             ),
           ],
         );
@@ -382,12 +390,17 @@ class _Sayi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final renk = !renkli ? Renk.baslik : (yuzde >= 0 ? Renk.altin : Renk.yazi);
+    final renk = !renkli
+        ? context.renk.baslik
+        : (yuzde >= 0 ? context.renk.kar : context.renk.zarar);
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(etiket, style: const TextStyle(fontSize: 11, color: Renk.soluk)),
+          Text(
+            etiket,
+            style: TextStyle(fontSize: 11, color: context.renk.soluk),
+          ),
           const SizedBox(height: 2),
           Text(
             '%${yuzde.toStringAsFixed(1).replaceAll('.', ',')}',
@@ -419,14 +432,14 @@ class _VarlikReelSatiri extends StatelessWidget {
             child: Text(
               '${v.durum.varlik.sembol}'
               '${tarih == null ? '' : '  ·  ${tarihYazi(tarih)}'}',
-              style: const TextStyle(fontSize: 12, color: Renk.baslik),
+              style: TextStyle(fontSize: 12, color: context.renk.baslik),
             ),
           ),
           Text(
             'reel %${v.reelYuzde.toStringAsFixed(1).replaceAll('.', ',')}',
             style: TextStyle(
               fontSize: 12,
-              color: v.reelYuzde >= 0 ? Renk.altin : Renk.yazi,
+              color: v.reelYuzde >= 0 ? context.renk.kar : context.renk.zarar,
             ),
           ),
         ],

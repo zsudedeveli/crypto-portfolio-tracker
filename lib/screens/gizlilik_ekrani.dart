@@ -10,36 +10,36 @@ class GizlilikEkrani extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       appBar: AppBar(
-        backgroundColor: Renk.arkaPlan,
-        foregroundColor: Renk.baslik,
+        backgroundColor: context.renk.arkaPlan,
+        foregroundColor: context.renk.baslik,
         title: const Text('Gizlilik', style: TextStyle(fontSize: 16)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          const Text(
+          Text(
             gizlilikBasligi,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: Renk.baslik,
+              color: context.renk.baslik,
             ),
           ),
           for (final (baslik, metin) in gizlilikBolumleri) ...[
             const SizedBox(height: 16),
             Text(
               baslik,
-              style: const TextStyle(fontSize: 14, color: Renk.altin),
+              style: TextStyle(fontSize: 14, color: context.renk.vurgu),
             ),
             const SizedBox(height: 6),
             Text(
               metin,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color: Renk.yazi,
+                color: context.renk.yazi,
               ),
             ),
           ],

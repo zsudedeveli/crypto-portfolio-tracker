@@ -70,8 +70,8 @@ class _PiyasaEkraniState extends ConsumerState<PiyasaEkrani> {
         : 'Popüler kripto paralar';
 
     return RefreshIndicator(
-      color: Renk.altin,
-      backgroundColor: Renk.kart,
+      color: context.renk.vurgu,
+      backgroundColor: context.renk.kart,
       onRefresh: _yenile,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -91,10 +91,12 @@ class _PiyasaEkraniState extends ConsumerState<PiyasaEkrani> {
                     label: Text(ad),
                     selected: _bolum == i,
                     onSelected: (_) => setState(() => _bolum = i),
-                    selectedColor: Renk.altin,
-                    backgroundColor: Renk.kart,
+                    selectedColor: context.renk.vurgu,
+                    backgroundColor: context.renk.kart,
                     labelStyle: TextStyle(
-                      color: _bolum == i ? Renk.altinUstuYazi : Renk.yazi,
+                      color: _bolum == i
+                          ? context.renk.vurguUstuYazi
+                          : context.renk.yazi,
                     ),
                   ),
                 ),
@@ -108,14 +110,18 @@ class _PiyasaEkraniState extends ConsumerState<PiyasaEkrani> {
             TextField(
               controller: _arama,
               textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(color: Renk.yazi),
-              decoration: alanSusu('Kripto ara', ipucu: 'örn: BTC, AVAX')
-                  .copyWith(
-                    prefixIcon: const Icon(Icons.search, color: Renk.soluk),
+              style: TextStyle(color: context.renk.yazi),
+              decoration:
+                  alanSusu(
+                    context,
+                    'Kripto ara',
+                    ipucu: 'örn: BTC, AVAX',
+                  ).copyWith(
+                    prefixIcon: Icon(Icons.search, color: context.renk.soluk),
                     suffixIcon: arama.isEmpty
                         ? null
                         : IconButton(
-                            icon: const Icon(Icons.close, color: Renk.soluk),
+                            icon: Icon(Icons.close, color: context.renk.soluk),
                             onPressed: () {
                               _arama.clear();
                               ref
@@ -129,18 +135,18 @@ class _PiyasaEkraniState extends ConsumerState<PiyasaEkrani> {
             const SizedBox(height: 16),
             Text(
               baslik,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: Renk.baslik,
+                color: context.renk.baslik,
               ),
             ),
             if (!favoriVar && arama.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4),
                 child: Text(
                   'Yıldıza dokunarak kendi listeni oluşturabilirsin.',
-                  style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+                  style: TextStyle(fontSize: 11, color: context.renk.cokSoluk),
                 ),
               ),
             const SizedBox(height: 12),
@@ -156,11 +162,11 @@ class _PiyasaEkraniState extends ConsumerState<PiyasaEkrani> {
                       children: [for (final v in liste) _PiyasaSatiri(v: v)],
                     ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
                 'Kaynak: Binance. Fiyatlar 30 saniyede bir yenilenir.',
-                style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+                style: TextStyle(fontSize: 11, color: context.renk.cokSoluk),
               ),
             ),
             const TavsiyeNotu(),
@@ -183,21 +189,21 @@ class _PortfoyOzetKarti extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: kartSusu(yaricap: 16),
+      decoration: kartSusu(context, yaricap: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Toplam portföy değeri',
-            style: TextStyle(fontSize: 12, color: Renk.soluk),
+            style: TextStyle(fontSize: 12, color: context.renk.soluk),
           ),
           const SizedBox(height: 6),
           Text(
             o == null ? '—' : para(o.toplamDeger),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w500,
-              color: Renk.baslik,
+              color: context.renk.baslik,
             ),
           ),
           const SizedBox(height: 6),
@@ -208,7 +214,9 @@ class _PortfoyOzetKarti extends ConsumerWidget {
                       '${yuzdeFormat(o.toplamKarZararYuzde)}',
             style: TextStyle(
               fontSize: 12,
-              color: (o?.toplamKarZarar ?? 0) >= 0 ? Renk.altin : Renk.yazi,
+              color: (o?.toplamKarZarar ?? 0) >= 0
+                  ? context.renk.kar
+                  : context.renk.zarar,
             ),
           ),
         ],
@@ -237,23 +245,23 @@ class _PiyasaSatiri extends StatelessWidget {
         ),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-          decoration: kartSusu(),
+          decoration: kartSusu(context),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Renk.cerceve,
+                  color: context.renk.cerceve,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
                   child: Text(
                     v.sembol.length > 4 ? v.sembol.substring(0, 4) : v.sembol,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: Renk.baslik,
+                      color: context.renk.baslik,
                     ),
                   ),
                 ),
@@ -265,15 +273,15 @@ class _PiyasaSatiri extends StatelessWidget {
                   children: [
                     Text(
                       v.sembol,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Renk.baslik,
+                        color: context.renk.baslik,
                       ),
                     ),
                     Text(
                       '${v.sembol}/TRY',
-                      style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                      style: TextStyle(fontSize: 11, color: context.renk.soluk),
                     ),
                   ],
                 ),
@@ -283,17 +291,17 @@ class _PiyasaSatiri extends StatelessWidget {
                 children: [
                   Text(
                     tlFormat(v.fiyat),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Renk.baslik,
+                      color: context.renk.baslik,
                     ),
                   ),
                   Text(
                     '24s ${yuzdeFormat(v.yuzde24s)}',
                     style: TextStyle(
                       fontSize: 11,
-                      color: yukselis ? Renk.altin : Renk.yazi,
+                      color: yukselis ? context.renk.kar : context.renk.zarar,
                     ),
                   ),
                 ],

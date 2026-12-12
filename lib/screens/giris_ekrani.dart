@@ -48,25 +48,25 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
     final eposta = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: Renk.kart,
-        title: const Text(
+        backgroundColor: context.renk.kart,
+        title: Text(
           'Şifreni sıfırla',
-          style: TextStyle(color: Renk.baslik),
+          style: TextStyle(color: context.renk.baslik),
         ),
         content: TextField(
           controller: kutu,
           keyboardType: TextInputType.emailAddress,
-          style: const TextStyle(color: Renk.yazi),
-          decoration: alanSusu('E-posta'),
+          style: TextStyle(color: context.renk.yazi),
+          decoration: alanSusu(context, 'E-posta'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('Vazgeç', style: TextStyle(color: Renk.soluk)),
+            child: Text('Vazgeç', style: TextStyle(color: context.renk.soluk)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, kutu.text),
-            child: const Text('Gönder', style: TextStyle(color: Renk.altin)),
+            child: Text('Gönder', style: TextStyle(color: context.renk.vurgu)),
           ),
         ],
       ),
@@ -94,7 +94,7 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Renk.arkaPlan,
+      backgroundColor: context.renk.arkaPlan,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -107,36 +107,36 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: Renk.altin,
+                      color: context.renk.vurgu,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.trending_up,
-                      color: Renk.altinUstuYazi,
+                      color: context.renk.vurguUstuYazi,
                       size: 28,
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'Hoş geldin',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
-                      color: Renk.baslik,
+                      color: context.renk.baslik,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Portföyüne devam et',
-                    style: TextStyle(fontSize: 14, color: Renk.soluk),
+                    style: TextStyle(fontSize: 14, color: context.renk.soluk),
                   ),
                   const SizedBox(height: 40),
                   TextFormField(
                     controller: _eposta,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
-                    style: const TextStyle(color: Renk.yazi),
-                    decoration: alanSusu('E-posta'),
+                    style: TextStyle(color: context.renk.yazi),
+                    decoration: alanSusu(context, 'E-posta'),
                     validator: epostaDogrula,
                   ),
                   const SizedBox(height: 16),
@@ -144,14 +144,14 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                     controller: _sifre,
                     obscureText: !_sifreGoster,
                     autofillHints: const [AutofillHints.password],
-                    style: const TextStyle(color: Renk.yazi),
-                    decoration: alanSusu('Şifre').copyWith(
+                    style: TextStyle(color: context.renk.yazi),
+                    decoration: alanSusu(context, 'Şifre').copyWith(
                       suffixIcon: IconButton(
                         icon: Icon(
                           _sifreGoster
                               ? Icons.visibility
                               : Icons.visibility_off,
-                          color: Renk.soluk,
+                          color: context.renk.soluk,
                           size: 20,
                         ),
                         onPressed: () =>
@@ -166,9 +166,12 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: _sifremiUnuttum,
-                      child: const Text(
+                      child: Text(
                         'Şifremi unuttum',
-                        style: TextStyle(color: Renk.soluk, fontSize: 12),
+                        style: TextStyle(
+                          color: context.renk.soluk,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -178,27 +181,27 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                     child: ElevatedButton(
                       onPressed: _bekliyor ? null : _girisYap,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Renk.altin,
+                        backgroundColor: context.renk.vurgu,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       child: _bekliyor
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Renk.altinUstuYazi,
+                                color: context.renk.vurguUstuYazi,
                               ),
                             )
-                          : const Text(
+                          : Text(
                               'Giriş yap',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: Renk.altinUstuYazi,
+                                color: context.renk.vurguUstuYazi,
                               ),
                             ),
                     ),
@@ -207,9 +210,12 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Hesabın yok mu?',
-                        style: TextStyle(color: Renk.soluk, fontSize: 13),
+                        style: TextStyle(
+                          color: context.renk.soluk,
+                          fontSize: 13,
+                        ),
                       ),
                       TextButton(
                         onPressed: () => Navigator.push(
@@ -218,10 +224,10 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                             builder: (_) => const KayitEkrani(),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Kayıt ol',
                           style: TextStyle(
-                            color: Renk.altin,
+                            color: context.renk.vurgu,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

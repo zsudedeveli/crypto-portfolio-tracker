@@ -58,12 +58,12 @@ class _BistPaneliState extends ConsumerState<BistPaneli> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Endeks, kurlar ve altın',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Renk.baslik,
+            color: context.renk.baslik,
           ),
         ),
         const SizedBox(height: 12),
@@ -76,17 +76,17 @@ class _BistPaneliState extends ConsumerState<BistPaneli> {
           data: (liste) =>
               Column(children: [for (final g in liste) _GostergeSatiri(g: g)]),
         ),
-        const Text(
+        Text(
           'Kaynak: TCMB EVDS. Günlük veridir, anlık değildir.',
-          style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+          style: TextStyle(fontSize: 11, color: context.renk.cokSoluk),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'BIST hisse sorgula',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Renk.baslik,
+            color: context.renk.baslik,
           ),
         ),
         const SizedBox(height: 12),
@@ -96,23 +96,27 @@ class _BistPaneliState extends ConsumerState<BistPaneli> {
               child: TextField(
                 controller: _hisse,
                 textCapitalization: TextCapitalization.characters,
-                style: const TextStyle(color: Renk.yazi),
-                decoration: alanSusu('Hisse kodu', ipucu: 'örn: THYAO'),
+                style: TextStyle(color: context.renk.yazi),
+                decoration: alanSusu(
+                  context,
+                  'Hisse kodu',
+                  ipucu: 'örn: THYAO',
+                ),
                 onSubmitted: (_) => _hisseAc(),
               ),
             ),
             const SizedBox(width: 8),
             IconButton.filled(
               onPressed: _hisseAc,
-              style: IconButton.styleFrom(backgroundColor: Renk.altin),
-              icon: const Icon(Icons.search, color: Renk.altinUstuYazi),
+              style: IconButton.styleFrom(backgroundColor: context.renk.vurgu),
+              icon: Icon(Icons.search, color: context.renk.vurguUstuYazi),
             ),
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Gün sonu kapanış fiyatları EODHD\'den gelir.',
-          style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+          style: TextStyle(fontSize: 11, color: context.renk.cokSoluk),
         ),
       ],
     );
@@ -146,7 +150,7 @@ class _GostergeSatiri extends StatelessWidget {
         ),
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: kartSusu(),
+          decoration: kartSusu(context),
           child: Row(
             children: [
               Expanded(
@@ -155,15 +159,15 @@ class _GostergeSatiri extends StatelessWidget {
                   children: [
                     Text(
                       g.seri.ad,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Renk.baslik,
+                        color: context.renk.baslik,
                       ),
                     ),
                     Text(
                       son == null ? 'veri yok' : tarihYazi(son.zaman),
-                      style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                      style: TextStyle(fontSize: 11, color: context.renk.soluk),
                     ),
                   ],
                 ),
@@ -177,10 +181,10 @@ class _GostergeSatiri extends StatelessWidget {
                         : birimTl
                         ? tlFormat(son.fiyat, ondalik: 2)
                         : son.fiyat.toStringAsFixed(2).replaceAll('.', ','),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Renk.baslik,
+                      color: context.renk.baslik,
                     ),
                   ),
                   if (degisim != null)
@@ -188,7 +192,9 @@ class _GostergeSatiri extends StatelessWidget {
                       'önceki güne göre ${yuzdeFormat(degisim)}',
                       style: TextStyle(
                         fontSize: 11,
-                        color: degisim >= 0 ? Renk.altin : Renk.yazi,
+                        color: degisim >= 0
+                            ? context.renk.kar
+                            : context.renk.zarar,
                       ),
                     ),
                 ],

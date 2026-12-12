@@ -4,18 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_renkleri.dart';
 
-/// Grafik dilimlerinin renkleri; tema ile uyumlu, birbirinden ayırt edilir.
-const dilimRenkleri = [
-  Renk.altin,
-  Color(0xFF34D399),
-  Color(0xFFFCD34D),
-  Color(0xFFA7F3D0),
-  Color(0xFF10B981),
-];
-
-/// "Diğer" diliminin rengi.
-const digerRengi = Color(0xFF4A7A6A);
-
 /// İlk [enFazla] kalemi bırakır, kalanları "Diğer" adıyla toplar.
 /// Böylece pasta grafik çok parçaya bölünüp okunmaz hale gelmez.
 List<MapEntry<String, double>> digerleriBirlestir(
@@ -33,8 +21,11 @@ class DagilimGrafigi extends StatelessWidget {
   /// Büyükten küçüğe sıralı (ad, değer) listesi.
   final List<MapEntry<String, double>> kalemler;
 
-  Color _renk(int i, String ad) =>
-      ad == 'Diğer' ? digerRengi : dilimRenkleri[i % dilimRenkleri.length];
+  /// Dilim renkleri temadan gelir; "Diğer" her zaman soluk bir renktir.
+  Color _renk(BuildContext context, int i, String ad) {
+    final r = context.renk;
+    return ad == 'Diğer' ? r.digerDilim : r.dilimler[i % r.dilimler.length];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +45,7 @@ class DagilimGrafigi extends StatelessWidget {
                 for (var i = 0; i < liste.length; i++)
                   PieChartSectionData(
                     value: liste[i].value,
-                    color: _renk(i, liste[i].key),
+                    color: _renk(context, i, liste[i].key),
                     radius: 28,
                     showTitle: false,
                   ),
@@ -76,7 +67,7 @@ class DagilimGrafigi extends StatelessWidget {
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: _renk(i, liste[i].key),
+                          color: _renk(context, i, liste[i].key),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -85,9 +76,9 @@ class DagilimGrafigi extends StatelessWidget {
                         child: Text(
                           liste[i].key,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Renk.baslik,
+                            color: context.renk.baslik,
                           ),
                         ),
                       ),
@@ -95,7 +86,10 @@ class DagilimGrafigi extends StatelessWidget {
                         toplam > 0
                             ? '%${(liste[i].value / toplam * 100).toStringAsFixed(1).replaceAll('.', ',')}'
                             : '—',
-                        style: const TextStyle(fontSize: 12, color: Renk.yazi),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.renk.yazi,
+                        ),
                       ),
                     ],
                   ),

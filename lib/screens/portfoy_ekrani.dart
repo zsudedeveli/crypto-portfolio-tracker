@@ -43,8 +43,8 @@ class PortfolyoEkrani extends ConsumerWidget {
     return Stack(
       children: [
         RefreshIndicator(
-          color: Renk.altin,
-          backgroundColor: Renk.kart,
+          color: context.renk.vurgu,
+          backgroundColor: context.renk.kart,
           onRefresh: yenile,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -55,11 +55,13 @@ class PortfolyoEkrani extends ConsumerWidget {
                 const HataKutusu(mesaj: PortfoyServisi.desteklenmiyorMesaji)
               else
                 ...ozet.when(
-                  loading: () => const [
+                  loading: () => [
                     Padding(
                       padding: EdgeInsets.all(40),
                       child: Center(
-                        child: CircularProgressIndicator(color: Renk.altin),
+                        child: CircularProgressIndicator(
+                          color: context.renk.vurgu,
+                        ),
                       ),
                     ),
                   ],
@@ -80,9 +82,11 @@ class PortfolyoEkrani extends ConsumerWidget {
           bottom: 16,
           child: FloatingActionButton(
             onPressed: desteklenir ? () => varlikFormuAc(context) : null,
-            backgroundColor: desteklenir ? Renk.altin : Renk.pasifButon,
+            backgroundColor: desteklenir
+                ? context.renk.vurgu
+                : context.renk.pasifButon,
             tooltip: 'Varlık ekle',
-            child: const Icon(Icons.add, color: Renk.altinUstuYazi),
+            child: Icon(Icons.add, color: context.renk.vurguUstuYazi),
           ),
         ),
       ],
@@ -93,12 +97,12 @@ class PortfolyoEkrani extends ConsumerWidget {
     return [
       _OzetKarti(ozet: ozet),
       const SizedBox(height: 20),
-      const Text(
+      Text(
         'Varlıklarım',
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: Renk.baslik,
+          color: context.renk.baslik,
         ),
       ),
       const SizedBox(height: 12),
@@ -120,25 +124,25 @@ class _OzetKarti extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final para = ref.watch(paraBicimiProvider);
     final kar = ozet.toplamKarZarar;
-    final renk = kar >= 0 ? Renk.altin : Renk.yazi;
+    final renk = kar >= 0 ? context.renk.kar : context.renk.zarar;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: kartSusu(yaricap: 16),
+      decoration: kartSusu(context, yaricap: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Toplam portföy değeri',
-            style: TextStyle(fontSize: 12, color: Renk.soluk),
+            style: TextStyle(fontSize: 12, color: context.renk.soluk),
           ),
           const SizedBox(height: 6),
           Text(
             para(ozet.toplamDeger),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w500,
-              color: Renk.baslik,
+              color: context.renk.baslik,
             ),
           ),
           const SizedBox(height: 8),
@@ -149,14 +153,14 @@ class _OzetKarti extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             'Toplam maliyet: ${para(ozet.toplamMaliyet)}',
-            style: const TextStyle(fontSize: 12, color: Renk.soluk),
+            style: TextStyle(fontSize: 12, color: context.renk.soluk),
           ),
           if (ozet.eksikFiyatVar) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Bazı varlıkların güncel fiyatı alınamadı. Onlar alış '
               'fiyatıyla hesaba katıldı.',
-              style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+              style: TextStyle(fontSize: 11, color: context.renk.cokSoluk),
             ),
           ],
         ],
@@ -170,20 +174,20 @@ class _BosDurum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(40),
       child: Column(
         children: [
-          Icon(Icons.add_circle_outline, color: Renk.soluk, size: 48),
+          Icon(Icons.add_circle_outline, color: context.renk.soluk, size: 48),
           SizedBox(height: 12),
           Text(
             'Henüz varlık eklemedin',
-            style: TextStyle(color: Renk.soluk, fontSize: 14),
+            style: TextStyle(color: context.renk.soluk, fontSize: 14),
           ),
           SizedBox(height: 6),
           Text(
             'Sağ alttaki + butonuna bas',
-            style: TextStyle(color: Renk.cokSoluk, fontSize: 12),
+            style: TextStyle(color: context.renk.cokSoluk, fontSize: 12),
           ),
         ],
       ),
@@ -204,23 +208,23 @@ class _VarlikKarti extends ConsumerWidget {
     final onay = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: Renk.kart,
+        backgroundColor: context.renk.kart,
         title: Text(
           '${v.sembol} silinsin mi?',
-          style: const TextStyle(color: Renk.baslik),
+          style: TextStyle(color: context.renk.baslik),
         ),
-        content: const Text(
+        content: Text(
           'Bu kayıt portföyünden kalıcı olarak silinir.',
-          style: TextStyle(color: Renk.yazi),
+          style: TextStyle(color: context.renk.yazi),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Vazgeç', style: TextStyle(color: Renk.soluk)),
+            child: Text('Vazgeç', style: TextStyle(color: context.renk.soluk)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Sil', style: TextStyle(color: Renk.altin)),
+            child: Text('Sil', style: TextStyle(color: context.renk.vurgu)),
           ),
         ],
       ),
@@ -250,23 +254,23 @@ class _VarlikKarti extends ConsumerWidget {
         onTap: () => varlikFormuAc(context, mevcut: v),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
-          decoration: kartSusu(),
+          decoration: kartSusu(context),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Renk.cerceve,
+                  color: context.renk.cerceve,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
                   child: Text(
                     kisa,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: Renk.baslik,
+                      color: context.renk.baslik,
                     ),
                   ),
                 ),
@@ -278,24 +282,24 @@ class _VarlikKarti extends ConsumerWidget {
                   children: [
                     Text(
                       '${v.sembol} · ${v.tur.etiket}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Renk.baslik,
+                        color: context.renk.baslik,
                       ),
                     ),
                     Text(
                       '${adetYazi(v.adet)} adet × ${para(v.alisFiyati)}',
-                      style: const TextStyle(fontSize: 11, color: Renk.soluk),
+                      style: TextStyle(fontSize: 11, color: context.renk.soluk),
                     ),
                     Text(
                       [
                         if (v.islemTarihi != null) tarihYazi(v.islemTarihi!),
                         'ağırlık %${agirlik.toStringAsFixed(1).replaceAll('.', ',')}',
                       ].join(' · '),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Renk.cokSoluk,
+                        color: context.renk.cokSoluk,
                       ),
                     ),
                   ],
@@ -306,10 +310,10 @@ class _VarlikKarti extends ConsumerWidget {
                 children: [
                   Text(
                     para(durum.toplamDeger),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: Renk.baslik,
+                      color: context.renk.baslik,
                     ),
                   ),
                   if (durum.fiyatVar) ...[
@@ -317,26 +321,29 @@ class _VarlikKarti extends ConsumerWidget {
                       para(durum.karZarar),
                       style: TextStyle(
                         fontSize: 11,
-                        color: pozitif ? Renk.altin : Renk.yazi,
+                        color: pozitif ? context.renk.kar : context.renk.zarar,
                       ),
                     ),
                     Text(
                       yuzdeFormat(durum.karZararYuzde),
                       style: TextStyle(
                         fontSize: 11,
-                        color: pozitif ? Renk.altin : Renk.yazi,
+                        color: pozitif ? context.renk.kar : context.renk.zarar,
                       ),
                     ),
                   ] else
-                    const Text(
+                    Text(
                       'fiyat yok',
-                      style: TextStyle(fontSize: 11, color: Renk.cokSoluk),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: context.renk.cokSoluk,
+                      ),
                     ),
                 ],
               ),
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: Renk.soluk),
-                color: Renk.kart,
+                icon: Icon(Icons.more_vert, color: context.renk.soluk),
+                color: context.renk.kart,
                 onSelected: (secim) {
                   if (secim == 'duzenle') {
                     varlikFormuAc(context, mevcut: v);
@@ -344,14 +351,20 @@ class _VarlikKarti extends ConsumerWidget {
                     _sil(context, ref);
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'duzenle',
-                    child: Text('Düzenle', style: TextStyle(color: Renk.yazi)),
+                    child: Text(
+                      'Düzenle',
+                      style: TextStyle(color: context.renk.yazi),
+                    ),
                   ),
                   PopupMenuItem(
                     value: 'sil',
-                    child: Text('Sil', style: TextStyle(color: Renk.yazi)),
+                    child: Text(
+                      'Sil',
+                      style: TextStyle(color: context.renk.yazi),
+                    ),
                   ),
                 ],
               ),

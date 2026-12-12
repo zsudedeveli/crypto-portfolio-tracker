@@ -14,7 +14,7 @@ import 'ortak.dart';
 Future<void> varlikFormuAc(BuildContext context, {Varlik? mevcut}) {
   return showModalBottomSheet(
     context: context,
-    backgroundColor: Renk.kart,
+    backgroundColor: context.renk.kart,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -135,10 +135,10 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
             children: [
               Text(
                 _duzenleme ? 'Varlığı düzenle' : 'Varlık ekle',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
-                  color: Renk.baslik,
+                  color: context.renk.baslik,
                 ),
               ),
               const SizedBox(height: 16),
@@ -153,11 +153,13 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
                       onSelected: _duzenleme
                           ? null // Türü değiştirmek yerine sil ve yeniden ekle.
                           : (_) => setState(() => _tur = t),
-                      selectedColor: Renk.altin,
-                      backgroundColor: Renk.arkaPlan,
+                      selectedColor: context.renk.vurgu,
+                      backgroundColor: context.renk.arkaPlan,
                       labelStyle: TextStyle(
                         fontSize: 12,
-                        color: _tur == t ? Renk.altinUstuYazi : Renk.yazi,
+                        color: _tur == t
+                            ? context.renk.vurguUstuYazi
+                            : context.renk.yazi,
                       ),
                     ),
                 ],
@@ -167,8 +169,8 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
                 controller: _sembol,
                 enabled: !_duzenleme,
                 textCapitalization: TextCapitalization.characters,
-                style: const TextStyle(color: Renk.yazi),
-                decoration: alanSusu('Sembol', ipucu: _tur.ornek),
+                style: TextStyle(color: context.renk.yazi),
+                decoration: alanSusu(context, 'Sembol', ipucu: _tur.ornek),
                 validator: sembolDogrula,
               ),
               const SizedBox(height: 12),
@@ -177,8 +179,8 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: const TextStyle(color: Renk.yazi),
-                decoration: alanSusu('Adet'),
+                style: TextStyle(color: context.renk.yazi),
+                decoration: alanSusu(context, 'Adet'),
                 validator: (d) => pozitifSayiDogrula(d, alan: 'Adet'),
               ),
               const SizedBox(height: 12),
@@ -187,8 +189,8 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: const TextStyle(color: Renk.yazi),
-                decoration: alanSusu('Birim alış fiyatı (₺)'),
+                style: TextStyle(color: context.renk.yazi),
+                decoration: alanSusu(context, 'Birim alış fiyatı (₺)'),
                 validator: (d) => pozitifSayiDogrula(d, alan: 'Alış fiyatı'),
               ),
               const SizedBox(height: 12),
@@ -196,10 +198,10 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
                 onTap: _tarihSec,
                 borderRadius: BorderRadius.circular(10),
                 child: InputDecorator(
-                  decoration: alanSusu('İşlem tarihi'),
+                  decoration: alanSusu(context, 'İşlem tarihi'),
                   child: Text(
                     tarihYazi(_tarih),
-                    style: const TextStyle(color: Renk.yazi),
+                    style: TextStyle(color: context.renk.yazi),
                   ),
                 ),
               ),
@@ -209,27 +211,27 @@ class _VarlikFormuState extends ConsumerState<VarlikFormu> {
                 child: ElevatedButton(
                   onPressed: _kaydediliyor ? null : _kaydet,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Renk.altin,
+                    backgroundColor: context.renk.vurgu,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   child: _kaydediliyor
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Renk.altinUstuYazi,
+                            color: context.renk.vurguUstuYazi,
                           ),
                         )
                       : Text(
                           _duzenleme ? 'Kaydet' : 'Ekle',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: Renk.altinUstuYazi,
+                            color: context.renk.vurguUstuYazi,
                           ),
                         ),
                 ),
